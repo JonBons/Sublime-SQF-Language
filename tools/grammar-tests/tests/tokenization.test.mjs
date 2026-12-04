@@ -343,6 +343,109 @@ test("Control keywords, constants, and declarations do not become functions", as
   }
 });
 
+test("Newer SQF 2.20+ commands and syntax are recognized", async () => {
+  const tokens = await tokenizeFixture("newer_syntax.sqf");
+
+  const newerCommands = [
+    "createHashMapFromArray",
+    "getOrDefault",
+    "getOrDefaultCall",
+    "toJSON",
+    "fromJSON",
+    "jsonToGameValue",
+    "gameValueToJSON",
+    "keys",
+    "values",
+    "regexMatch",
+    "regexFind",
+    "regexReplace",
+    "splitString",
+    "joinString",
+    "apply",
+    "select",
+    "findIf",
+    "params",
+    "getPylonMagazines",
+    "setPylonLoadout",
+    "setPylonsPriority",
+    "getOpticsMode",
+    "setOpticsMode",
+    "getPilotCameraOpticsMode",
+    "setPilotCameraOpticsMode",
+    "getTurretOpticsMode",
+    "setTurretOpticsMode",
+    "vehicleReportRemoteTargets",
+    "setVehicleReportRemoteTargets",
+    "vehicleReceiveRemoteTargets",
+    "setVehicleReceiveRemoteTargets",
+    "vehicleReportOwnPosition",
+    "setVehicleReportOwnPosition",
+    "isVehicleRadarOn",
+    "setVehicleRadar",
+    "getUnitFreefallInfo",
+    "getUnitMovesInfo",
+    "getEntityInfo",
+    "getObjectFOV",
+    "setObjectScale",
+    "getDLCs",
+    "getAssetDLCInfo",
+    "inAreaArray",
+    "inAreaArrayIndexes",
+    "vectorLinearConversion",
+    "matrixMultiply",
+    "matrixTranspose",
+    "remoteExecCall",
+    "getUnitLoadout",
+    "setUnitLoadout",
+    "currentZeroing",
+    "setWeaponZeroing",
+    "getCustomAimCoef",
+    "setCustomAimCoef",
+    "getCameraViewDirection",
+    "createHashMapObject",
+    "setObjectArguments",
+    "getPersonUsedDLCs",
+    "getMissionDLCs",
+    "isDLCAvailable",
+    "getLoadedModsInfo"
+  ];
+
+  for (const command of newerCommands) {
+    assertTokenScope(
+      tokens,
+      command,
+      "support.function",
+      `Expected newer command ${command} to be scoped as support.function`
+    );
+  }
+
+  assertTokenScope(tokens, "configFile", "support.function");
+  assertTokenScope(tokens, "str", "support.function");
+
+  assertTokenScope(tokens, "#", "keyword.operator");
+  assertTokenScope(tokens, ">>", "keyword.operator");
+  assertTokenScope(tokens, ":", "keyword.operator");
+  assertTokenScope(tokens, "==", "keyword.operator.comparison");
+  assertTokenScope(tokens, ">", "keyword.operator.comparison");
+  assertTokenScope(tokens, "*", "keyword.operator.arithmetic");
+  assertTokenScope(tokens, "+", "keyword.operator.arithmetic");
+
+  assertTokenScope(tokens, "switch", "keyword.control");
+  assertTokenScope(tokens, "case", "keyword.control");
+  assertTokenScope(tokens, "default", "keyword.control");
+  assertTokenScope(tokens, "try", "keyword.control");
+  assertTokenScope(tokens, "catch", "keyword.control");
+  assertTokenScope(tokens, "throw", "keyword.control");
+  assertTokenScope(tokens, "forEachReversed", "keyword.control");
+  assertTokenScope(tokens, "forEachMember", "keyword.control");
+  assertTokenScope(tokens, "forEachMemberAgent", "keyword.control");
+  assertTokenScope(tokens, "forEachMemberTeam", "keyword.control");
+
+  assertTokenScope(tokens, "_x", "variable.language");
+  assertTokenScope(tokens, "_exception", "variable.language");
+  assertTokenScope(tokens, "objNull", "constant.language");
+});
+
 test("Grammar survives malformed and unterminated input", async () => {
   const tokens = await tokenizeFixture("malformed.sqf");
   assert.ok(tokens.length > 0, "Expected tokenization to produce tokens");
@@ -378,6 +481,19 @@ test("Generated completion artifacts are deterministic and complete", async () =
     core.completions.includes("diag_captureFrame"),
     "Expected normalized diag_captureFrame completion"
   );
+  for (const command of [
+    "createHashMapFromArray",
+    "getOrDefaultCall",
+    "setPylonLoadout",
+    "getOpticsMode",
+    "vehicleReportRemoteTargets",
+    "regexMatch"
+  ]) {
+    assert.ok(
+      core.completions.includes(command),
+      `Expected newer command ${command} in core completions`
+    );
+  }
   assert.ok(
     core.completions.includes("BIS_fnc_localize"),
     "Expected official function completion"
