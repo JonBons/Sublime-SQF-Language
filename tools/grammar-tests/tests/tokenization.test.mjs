@@ -320,6 +320,7 @@ test("Nested arrays and code blocks recurse into the grammar", async () => {
   );
   assertTokenScope(tokens, "[", "punctuation.section.array.begin");
   assertTokenScope(tokens, "{", "punctuation.section.block.begin");
+  assertTokenScope(tokens, "}", "punctuation.section.block.end");
   assertTokenScope(tokens, "params", "support.function");
   assertTokenScope(tokens, "apply", "support.function");
 });

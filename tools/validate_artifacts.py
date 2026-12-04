@@ -84,9 +84,22 @@ def validate_xml(path: Path) -> None:
         fail(f"{path} is not well-formed XML: {exc}")
 
 
+def find_legacy_block_wrapper(value, path="patterns") -> None:
+    """Reject the old Sublime ``block`` wrapper around begin/end rules."""
+    if isinstance(value, dict):
+        if "block" in value:
+            fail(f"legacy Sublime 'block' wrapper found at {path}")
+        for key, child in value.items():
+            find_legacy_block_wrapper(child, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            find_legacy_block_wrapper(child, f"{path}[{index}]")
+
+
 def validate_grammar(path: Path) -> dict:
     validate_xml(path)
     grammar = load_plist(path)
+    find_legacy_block_wrapper(grammar)
 
     if grammar.get("name") != EXPECTED_NAME:
         fail(f"grammar name changed: {grammar.get('name')!r}")
