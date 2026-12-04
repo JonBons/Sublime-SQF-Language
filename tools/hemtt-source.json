@@ -9,9 +9,9 @@
     "binary": 1189,
     "unaryOrBinary": 190,
     "events": 304,
-    "functions": 6165,
+    "functions": 6394,
     "arma3Functions": 2061,
-    "communityFunctions": 4104,
+    "communityFunctions": 4333,
     "completions": 4977,
     "legacyCommands": 19,
     "legacyEvents": 1,
@@ -22,6 +22,7 @@
     "acre": 876,
     "arma3": 2061,
     "cba": 409,
+    "tfar": 229,
     "zen": 522
   },
   "communityCompletions": true
