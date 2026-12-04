@@ -31,10 +31,10 @@ Generated artifacts:
 | File | Contents |
 | --- | --- |
 | `SQF.tmLanguage` | TextMate plist consumed by Sublime Text, GitHub Linguist, and other TextMate-compatible editors. |
-| `SQF.sublime-completions` | SQF commands, control keywords, constants, preprocessor directives, and official Arma 3 functions (`BIS_fnc_*`, `BIN_fnc_*`). |
+| `SQF.sublime-completions` | SQF commands, control keywords, constants, preprocessor directives, and official Arma 3 functions (`BIS_fnc_*`, `BIN_fnc_*`), with arity/group or arity/mod annotations. |
 | `SQF-EventName.sublime-completions` | Event handler names from the HEMTT event reference. |
 | `SQF-EventHandlerSnippets.sublime-completions` | Generated event-handler snippets with HEMTT parameter names, triggered by `<Event> (EH)`. |
-| `SQF-CommunityFunctions.sublime-completions` | ACE, CBA, Zen, and ACRE function names from the HEMTT function reference. |
+| `SQF-CommunityFunctions.sublime-completions` | ACE, CBA, Zen, ACRE and other community functions with mod and argument-count annotations. |
 | `tools/hemtt-source.json` | Source version and generation counts for auditing. |
 
 A GitHub Action runs every **Saturday at 13:00 UTC** (`0 13 * * 6`) and:

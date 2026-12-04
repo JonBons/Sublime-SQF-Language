@@ -133,6 +133,16 @@ BASE_COMPLETIONS = {
 IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 TOP_KEY_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_ ]*):(?:\s*(.*))?$")
 CALL_RE = re.compile(r"^-\s+call:\s*!?(Nular|Unary|Binary)\b")
+FUNCTION_CALL_RE = re.compile(r"^-\s+call:\s*!?(Nular|Unary|Binary)\b(.*)$")
+
+MOD_LABELS = {
+    "arma3": "Arma 3",
+    "ace": "ACE",
+    "cba": "CBA",
+    "zen": "Zen",
+    "acre": "ACRE",
+    "tfar": "TFAR",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -387,6 +397,34 @@ def build_command_completion_entries(context: dict) -> list[dict]:
     return entries
 
 
+def function_arg_label(counts: set[int]) -> str:
+    if not counts:
+        return "? args"
+    values = sorted(counts)
+    if values == [1]:
+        return "1 arg"
+    return "/".join(str(value) for value in values) + " args"
+
+
+def build_function_completion_entries(context: dict, mods=None) -> list[dict]:
+    entries = []
+
+    for mod, items in context["functions"].items():
+        if mods is not None and mod not in mods:
+            continue
+        label = MOD_LABELS.get(mod, mod.upper())
+        for item in items.values():
+            annotation = f"{label} · {function_arg_label(item['arg_counts'])}"
+            entries.append(
+                {
+                    "trigger": f"{item['name']}\t{annotation}",
+                    "contents": item["name"],
+                }
+            )
+
+    return entries
+
+
 def build_event_snippet_entries(events: dict[str, dict]) -> list[dict]:
     entries = []
 
@@ -422,8 +460,8 @@ def build_event_snippet_entries(events: dict[str, dict]) -> list[dict]:
     return entries
 
 
-def load_functions(archive: zipfile.ZipFile, prefix: str) -> dict[str, dict[str, str]]:
-    functions: dict[str, dict[str, str]] = {}
+def load_functions(archive: zipfile.ZipFile, prefix: str) -> dict[str, dict[str, dict]]:
+    functions: dict[str, dict[str, dict]] = {}
 
     for name in archive.namelist():
         if not (name.startswith(f"{prefix}functions/") and name.endswith(".yml")):
@@ -440,7 +478,40 @@ def load_functions(archive: zipfile.ZipFile, prefix: str) -> dict[str, dict[str,
         if not IDENT_RE.match(function_name):
             raise SystemExit(f"Unsupported function name {function_name!r} in {name}")
 
-        functions.setdefault(mod, {}).setdefault(function_name.lower(), function_name)
+        fields = split_document(text)
+        syntax_lines = fields.get("syntax", ("", []))[1]
+        arg_counts = set()
+        index = 0
+        while index < len(syntax_lines):
+            match = FUNCTION_CALL_RE.match(syntax_lines[index].strip())
+            if not match:
+                index += 1
+                continue
+
+            kind = match.group(1)
+            inline = match.group(2).strip()
+            count = 1 if inline else (0 if kind == "Nular" else 1)
+
+            next_index = index + 1
+            listed = 0
+            while (
+                next_index < len(syntax_lines)
+                and re.match(r"^\s+-\s+", syntax_lines[next_index])
+            ):
+                listed += 1
+                next_index += 1
+            if listed:
+                count = listed
+
+            arg_counts.add(count)
+            index = next_index
+
+        key = function_name.lower()
+        entry = functions.setdefault(mod, {}).setdefault(
+            key,
+            {"name": function_name, "arg_counts": set()},
+        )
+        entry["arg_counts"].update(arg_counts)
 
     return functions
 
@@ -743,15 +814,22 @@ def generate(args: argparse.Namespace) -> dict:
 
     write_text(tm_language_path, rendered)
 
-    command_completions = build_command_completion_entries(context) + list(
-        BASE_COMPLETIONS
-        | CONTROL_KEYWORDS
-        | CONSTANT_KEYWORDS
-        | WORD_OPERATORS
-        | MAGIC_VARIABLES
-        | set(key_constants)
-        | set(context["functions"].get("arma3", {}).values())
-        | set(legacy_functions)
+    legacy_function_entries = [
+        {"trigger": f"{name}\tArma 3 · ? args", "contents": name}
+        for name in legacy_functions
+    ]
+    command_completions = (
+        build_command_completion_entries(context)
+        + build_function_completion_entries(context, mods={"arma3"})
+        + legacy_function_entries
+        + list(
+            BASE_COMPLETIONS
+            | CONTROL_KEYWORDS
+            | CONSTANT_KEYWORDS
+            | WORD_OPERATORS
+            | MAGIC_VARIABLES
+            | set(key_constants)
+        )
     )
     write_completions(completions_path, command_completions)
 
@@ -764,10 +842,10 @@ def generate(args: argparse.Namespace) -> dict:
         build_event_snippet_entries(context["events"]),
     )
 
-    community_functions = []
-    for mod, items in context["functions"].items():
-        if mod != "arma3":
-            community_functions.extend(items.values())
+    community_functions = build_function_completion_entries(
+        context,
+        mods={mod for mod in context["functions"] if mod != "arma3"},
+    )
 
     if args.no_community:
         community_functions_path = None

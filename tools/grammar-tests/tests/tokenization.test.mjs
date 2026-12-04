@@ -572,12 +572,39 @@ test("Generated completion artifacts are deterministic and complete", async () =
   assert.match(legacy.trigger, /Legacy/);
 
   assert.ok(events.completions.includes("AnimChanged"), "Expected AnimChanged event");
+
+  const communityTriggerOf = (entry) => {
+    if (typeof entry === "string") return entry;
+    assert.ok(typeof entry.trigger === "string", "Completion object needs a trigger");
+    return entry.trigger.split("\t", 1)[0];
+  };
+  const communityTriggers = community.completions.map(communityTriggerOf);
   assert.ok(
-    community.completions.includes(
+    communityTriggers.includes(
       "ace_advanced_ballistics_fnc_calculateAmmoTemperatureVelocityShift"
     ),
     "Expected a community function completion"
   );
+
+  const aceFunction = community.completions.find(
+    (entry) =>
+      typeof entry === "object" &&
+      entry.trigger.startsWith(
+        "ace_advanced_ballistics_fnc_calculateAmmoTemperatureVelocityShift\t"
+      )
+  );
+  assert.ok(aceFunction, "Expected a rich community function completion");
+  assert.strictEqual(
+    aceFunction.trigger,
+    "ace_advanced_ballistics_fnc_calculateAmmoTemperatureVelocityShift\tACE · 2 args"
+  );
+
+  const bisFunction = core.completions.find(
+    (entry) =>
+      typeof entry === "object" && entry.trigger.startsWith("BIS_fnc_localize\t")
+  );
+  assert.ok(bisFunction, "Expected a rich BIS_fnc_localize completion");
+  assert.strictEqual(bisFunction.trigger, "BIS_fnc_localize\tArma 3 · 1 arg");
 
   const sorted = [...triggers].sort((a, b) => {
     const al = a.toLowerCase();

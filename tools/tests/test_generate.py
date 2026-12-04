@@ -75,6 +75,8 @@ FUNCTION_ACE = """name: ace_test_fnc_foo
 desc: Test function.
 syntax:
 - call: !Unary
+  - first
+  - second
 """
 
 
@@ -166,8 +168,16 @@ class ArchiveTests(unittest.TestCase):
         functions = GENERATOR.load_functions(self.archive, self.prefix)
         self.assertIn("arma3", functions)
         self.assertIn("ace", functions)
-        self.assertEqual(functions["arma3"]["bis_fnc_localize"], "BIS_fnc_localize")
-        self.assertEqual(functions["ace"]["ace_test_fnc_foo"], "ace_test_fnc_foo")
+        self.assertEqual(
+            functions["arma3"]["bis_fnc_localize"]["name"], "BIS_fnc_localize"
+        )
+        self.assertEqual(
+            functions["arma3"]["bis_fnc_localize"]["arg_counts"], {1}
+        )
+        self.assertEqual(
+            functions["ace"]["ace_test_fnc_foo"]["name"], "ace_test_fnc_foo"
+        )
+        self.assertEqual(functions["ace"]["ace_test_fnc_foo"]["arg_counts"], {2})
 
     def test_metadata_counts_are_consistent(self):
         context = GENERATOR.build_context(self.archive, self.prefix, [])
@@ -280,6 +290,15 @@ class EndToEndTests(unittest.TestCase):
             self.assertIn("BIS_fnc_localize", core_triggers)
             self.assertNotIn("ace_test_fnc_foo", core_triggers)
 
+            bis_entry = next(
+                entry
+                for entry in core["completions"]
+                if isinstance(entry, dict)
+                and entry["trigger"].startswith("BIS_fnc_localize\t")
+            )
+            self.assertIn("Arma 3", bis_entry["trigger"])
+            self.assertIn("1 arg", bis_entry["trigger"])
+
             abs_entry = next(
                 entry
                 for entry in core["completions"]
@@ -313,7 +332,21 @@ class EndToEndTests(unittest.TestCase):
                     encoding="utf-8"
                 )
             )
-            self.assertIn("ace_test_fnc_foo", community["completions"])
+            community_triggers = [
+                entry
+                if isinstance(entry, str)
+                else entry["trigger"].split("\t", 1)[0]
+                for entry in community["completions"]
+            ]
+            self.assertIn("ace_test_fnc_foo", community_triggers)
+            ace_entry = next(
+                entry
+                for entry in community["completions"]
+                if isinstance(entry, dict)
+                and entry["trigger"].startswith("ace_test_fnc_foo\t")
+            )
+            self.assertIn("ACE", ace_entry["trigger"])
+            self.assertIn("2 args", ace_entry["trigger"])
 
             # Generate a second time and ensure the outputs are byte-stable.
             output_dir_2 = temp / "out2"
