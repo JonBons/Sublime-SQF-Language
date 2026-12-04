@@ -33,6 +33,7 @@ Generated artifacts:
 | `SQF.tmLanguage` | TextMate plist consumed by Sublime Text, GitHub Linguist, and other TextMate-compatible editors. |
 | `SQF.sublime-completions` | SQF commands, control keywords, constants, preprocessor directives, and official Arma 3 functions (`BIS_fnc_*`, `BIN_fnc_*`). |
 | `SQF-EventName.sublime-completions` | Event handler names from the HEMTT event reference. |
+| `SQF-EventHandlerSnippets.sublime-completions` | Generated event-handler snippets with HEMTT parameter names, triggered by `<Event> (EH)`. |
 | `SQF-CommunityFunctions.sublime-completions` | ACE, CBA, Zen, and ACRE function names from the HEMTT function reference. |
 | `tools/hemtt-source.json` | Source version and generation counts for auditing. |
 

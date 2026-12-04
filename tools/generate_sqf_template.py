@@ -53,6 +53,7 @@ SOURCE_HOMEPAGE = "https://github.com/hemtt/wiki/tree/dist"
 OUT_TMLANGUAGE = REPO_ROOT / "SQF.tmLanguage"
 OUT_COMPLETIONS = REPO_ROOT / "SQF.sublime-completions"
 OUT_EVENTS = REPO_ROOT / "SQF-EventName.sublime-completions"
+OUT_EVENT_SNIPPETS = REPO_ROOT / "SQF-EventHandlerSnippets.sublime-completions"
 OUT_COMMUNITY_FUNCTIONS = REPO_ROOT / "SQF-CommunityFunctions.sublime-completions"
 OUT_METADATA = ROOT / "hemtt-source.json"
 
@@ -306,8 +307,8 @@ def load_commands(archive: zipfile.ZipFile, prefix: str) -> dict[str, dict]:
     return commands
 
 
-def load_events(archive: zipfile.ZipFile, prefix: str) -> dict[str, str]:
-    events: dict[str, str] = {}
+def load_events(archive: zipfile.ZipFile, prefix: str) -> dict[str, dict]:
+    events: dict[str, dict] = {}
 
     for name in archive.namelist():
         if not (name.startswith(f"{prefix}events/") and name.endswith(".yml")):
@@ -329,9 +330,96 @@ def load_events(archive: zipfile.ZipFile, prefix: str) -> dict[str, str]:
         if not IDENT_RE.match(event_name):
             raise SystemExit(f"Unsupported event handler name {event_name!r} in {name}")
 
-        events.setdefault(event_name.lower(), event_name)
+        parts = name[len(prefix):].split("/")
+        category = parts[1] if len(parts) > 2 else "unknown"
+
+        params: list[str] = []
+        for line in fields.get("params", ("", []))[1]:
+            match = re.match(r"^-\s+name:\s*(.+)$", line.strip())
+            if match:
+                param = scalar(match.group(1)).strip()
+                if param:
+                    params.append(param)
+
+        events.setdefault(
+            event_name.lower(),
+            {"name": event_name, "params": params, "category": category},
+        )
 
     return events
+
+
+def command_arity_label(arity: set[str]) -> str:
+    if arity == {"Nular"}:
+        return "Nular"
+    if arity == {"Unary"}:
+        return "Unary"
+    if arity == {"Binary"}:
+        return "Binary"
+    if {"Unary", "Binary"} <= arity:
+        return "Unary/Binary"
+    if arity:
+        return "Overloaded"
+    return "Command"
+
+
+def build_command_completion_entries(context: dict) -> list[dict]:
+    entries = []
+
+    for category, names in context["command_categories"].items():
+        for name in names:
+            item = context["commands"].get(name.lower())
+            if item is None:
+                annotation = "Legacy"
+            else:
+                annotation = command_arity_label(item["arity"])
+                groups = sorted(item["groups"])
+                if groups:
+                    annotation = f"{annotation} · {' / '.join(groups[:2])}"
+
+            entries.append(
+                {
+                    "trigger": f"{name}\t{annotation}",
+                    "contents": name,
+                }
+            )
+
+    return entries
+
+
+def build_event_snippet_entries(events: dict[str, dict]) -> list[dict]:
+    entries = []
+
+    for event in sorted(events.values(), key=lambda item: item["name"].lower()):
+        params = []
+        seen = set()
+        for raw in event["params"]:
+            name = re.sub(r"[^A-Za-z0-9_]", "_", raw.strip())
+            if not name:
+                continue
+            if not name.startswith("_"):
+                name = "_" + name
+            if name.lower() not in seen:
+                seen.add(name.lower())
+                params.append(name)
+
+        lines = [f'["{event["name"]}", {{']
+        if params:
+            rendered = ", ".join(json.dumps(param) for param in params)
+            lines.append(f"    params [{rendered}];")
+        lines.append("    $0")
+        lines.append("}];")
+
+        category = event["category"].replace("_", " ")
+        annotation = f"{category} · {len(params)} params"
+        entries.append(
+            {
+                "trigger": f"{event['name']} (EH)\t{annotation}",
+                "contents": "\n".join(lines),
+            }
+        )
+
+    return entries
 
 
 def load_functions(archive: zipfile.ZipFile, prefix: str) -> dict[str, dict[str, str]]:
@@ -403,10 +491,38 @@ def write_text(path: Path, text: str) -> None:
         handle.write(text)
 
 
+def completion_trigger(entry) -> str:
+    if isinstance(entry, str):
+        return entry
+    if isinstance(entry, dict) and isinstance(entry.get("trigger"), str):
+        return entry["trigger"]
+    raise SystemExit(f"Invalid completion entry: {entry!r}")
+
+
+def completion_sort_key(entry):
+    trigger = completion_trigger(entry)
+    base = trigger.split("\t", 1)[0]
+    payload = (
+        json.dumps(entry, sort_keys=True, ensure_ascii=False)
+        if isinstance(entry, dict)
+        else entry
+    )
+    return (base.lower(), base, payload)
+
+
+def sort_completion_entries(entries) -> list:
+    ordered = sorted(entries, key=completion_sort_key)
+    seen: dict[str, object] = {}
+    for entry in ordered:
+        base = completion_trigger(entry).split("\t", 1)[0].lower()
+        seen.setdefault(base, entry)
+    return list(seen.values())
+
+
 def write_completions(path: Path, completions) -> None:
     payload = {
         "scope": COMPLETION_SCOPE,
-        "completions": sort_alpha(completions),
+        "completions": sort_completion_entries(completions),
     }
     write_text(path, json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
 
@@ -602,7 +718,10 @@ def generate(args: argparse.Namespace) -> dict:
     for event_name in legacy_events:
         if not IDENT_RE.match(event_name):
             raise SystemExit(f"Invalid legacy event name: {event_name!r}")
-        context["events"].setdefault(event_name.lower(), event_name)
+        context["events"].setdefault(
+            event_name.lower(),
+            {"name": event_name, "params": [], "category": "legacy"},
+        )
 
     previous_metadata = {}
     if OUT_METADATA.exists():
@@ -619,13 +738,13 @@ def generate(args: argparse.Namespace) -> dict:
     tm_language_path = output_dir / OUT_TMLANGUAGE.name
     completions_path = output_dir / OUT_COMPLETIONS.name
     events_path = output_dir / OUT_EVENTS.name
+    event_snippets_path = output_dir / OUT_EVENT_SNIPPETS.name
     community_path = output_dir / OUT_COMMUNITY_FUNCTIONS.name
 
     write_text(tm_language_path, rendered)
 
-    command_completions = (
+    command_completions = build_command_completion_entries(context) + list(
         BASE_COMPLETIONS
-        | {name for name in context["command_names"] if IDENT_RE.match(name)}
         | CONTROL_KEYWORDS
         | CONSTANT_KEYWORDS
         | WORD_OPERATORS
@@ -636,7 +755,14 @@ def generate(args: argparse.Namespace) -> dict:
     )
     write_completions(completions_path, command_completions)
 
-    write_completions(events_path, context["events"].values())
+    write_completions(
+        events_path,
+        [event["name"] for event in context["events"].values()],
+    )
+    write_completions(
+        event_snippets_path,
+        build_event_snippet_entries(context["events"]),
+    )
 
     community_functions = []
     for mod, items in context["functions"].items():
@@ -660,7 +786,7 @@ def generate(args: argparse.Namespace) -> dict:
         context,
         source_label,
         community_functions_path,
-        core_completion_count=len(sort_alpha(command_completions)),
+        core_completion_count=len(sort_completion_entries(command_completions)),
     )
     metadata["counts"]["legacyCommands"] = len(legacy_commands)
     metadata["counts"]["legacyEvents"] = len(legacy_events)
@@ -676,6 +802,7 @@ def generate(args: argparse.Namespace) -> dict:
             str(tm_language_path),
             str(completions_path),
             str(events_path),
+            str(event_snippets_path),
         ]
         + ([str(community_functions_path)] if community_functions_path else []),
     }

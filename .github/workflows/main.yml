@@ -113,6 +113,7 @@ jobs:
             SQF.tmLanguage \
             SQF.sublime-completions \
             SQF-EventName.sublime-completions \
+            SQF-EventHandlerSnippets.sublime-completions \
             SQF-CommunityFunctions.sublime-completions \
             tools/hemtt-source.json
           if git diff --cached --quiet; then

@@ -1,33 +1,1221 @@
-
 {
-    "scope": "source.sqf",
-    "completions":
-    [
-        { "trigger": "AnimChanged (Event handler snippet)", "contents": "addEventHandler [\"AnimChanged\", {\n    _unit = arg(0); // object, event owner\n    _anim = arg(1); // string, anim name, name of the /States anim class\n    $1\n}];\n" },
-        { "trigger": "AnimDone (Event handler snippet)", "contents": "addEventHandler [\"AnimDone\", {\n    _unit = arg(0); // object, event owner\n    _anim = arg(1); // string, anim name\n    $1\n}];\n" },
-        { "trigger": "AnimStateChanged (Event handler snippet)", "contents": "addEventHandler [\"AnimStateChanged\", {\n    _unit = arg(0); // object, event owner\n    _anim = arg(1); // string, anim name\n    $1\n}];\n" },
-        { "trigger": "Dammaged (Event handler snippet)", "contents": "addEventHandler [\"Dammaged\", {\n    _unit      = arg(0); // object, event owner\n    _selection = arg(1); // string, selection name\n    _damage    = arg(2); // number, damage done\n    $1\n}];\n" },
-        { "trigger": "Engine (Event handler snippet)", "contents": "addEventHandler [\"Engine\", {\n    _vehicle     = arg(0); // object, event owner\n    _engineState = arg(1); // bool, true/false when the engine is turned on/off\n    $1\n}];\n" },
-        { "trigger": "Fired (Event handler snippet)", "contents": "addEventHandler [\"Fired\", {\n    _unit       = arg(0); // object, event owner\n    _weapon     = arg(1); // string, weapon that was used\n    _muzzle     = arg(2); // string, muzzle that was used\n    _mode       = arg(3); // string, fire mode that was used\n    _ammo       = arg(4); // string, ammo that was used\n    _magazine   = arg(5); // string, magazine that was used\n    _projectile = arg(6); // object of ammo class, projectile, namely: bullet, missile, etc.,\n    $1\n}];\n" },
-        { "trigger": "FiredNear (Event handler snippet)", "contents": "addEventHandler [\"FiredNear\", {\n    _unit       = arg(0); // object, event owner\n    _firer      = arg(1); // object, object which fires a weapon near the unit\n    _distance   = arg(2); // number, distance in meters between the unit and firer (max. distance ~69m)\n    _weapon     = arg(3); // string, fired weapon\n    _muzzle     = arg(4); // string, muzzle that was used\n    _mode       = arg(5); // string, current mode of the fired weapon\n    _ammo       = arg(6); // string, ammo used\n    $1\n}];\n" },
-        { "trigger": "Fuel (Event handler snippet)", "contents": "addEventHandler [\"Fuel\", {\n    _vehicle    = arg(0); // object, event owner\n    _fuelState  = arg(1); // boolean, 0 when no fuel, 1 when the fuel tank is full\n    $1\n}];\n" },
-        { "trigger": "Gear (Event handler snippet)", "contents": "addEventHandler [\"Gear\", {\n    _vehicle    = arg(0); // object, event owner\n    _gearState  = arg(1); // boolean, true when the gear is lowered, false when retracted\n    $1\n}];\n" },
-        { "trigger": "GetIn (Event handler snippet)", "contents": "addEventHandler [\"GetIn\", {\n    _vehicle    = arg(0); // object, event owner\n    _position   = arg(1); // string, can be either \"driver\", \"gunner\", \"commander\" or \"cargo\"\n    _unit       = arg(2); // object, unit that entered the vehicle\n    $1\n}];\n" },
-        { "trigger": "GetOut (Event handler snippet)", "contents": "addEventHandler [\"GetOut\", {\n    _vehicle    = arg(0); // object, event owner\n    _position   = arg(1); // string, can be either \"driver\", \"gunner\", \"commander\" or \"cargo\"\n    _unit       = arg(2); // object, unit that leaved the vehicle\n    $1\n}];\n" },
-        { "trigger": "HandleDamage (Event handler snippet)", "contents": "addEventHandler [\"HandleDamage\", {\n    _unit       = arg(0); // object, event owner\n    _selection  = arg(1); // string, name of the selection where the unit was damaged.\n                          //    \"\" for over-all structural damage,\n                          //    \"?\" for unknown selections.\n    _damage     = arg(2); // number, resulting level of damage for the selection.\n    _source     = arg(3); // object, the source unit that caused the damage.\n    _projectile = arg(4); // string, classname of the projectile that caused inflicted the damage. (\"\" for unknown, such as falling damage.)\n    $1\n}];\n" },
-        { "trigger": "HandleHeal (Event handler snippet)", "contents": "addEventHandler [\"HandleHeal\", {\n    _unit   = arg(0); // object, event owner\n    _healer = arg(1); // object, person, who acting as a medic\n    _healerCanHeal = arg(2); // boolean, true when healer is corpsman\n    $1\n}];\n" },
-        { "trigger": "Hit (Event handler snippet)", "contents": "addEventHandler [\"Hit\", {\n    _unit     = arg(0); // object, event owner\n    _causedBy = arg(1); // object, object that caused the damage.\n                        // contains the unit itself in case of collisions.\n    _damage   = arg(2); // number, level of damage caused by the hit\n    $1\n}];\n" },
-        { "trigger": "HitPart (Event handler snippet)", "contents": "addEventHandler [\"HitPart\", {\n    _target     = arg(0); // object, event owner, object that got injured/damaged.\n    _shooter    = arg(1); // object, unit that inflicted the damage. If injured by a vehicle impact or a fall the target itself is returned, or, in case of explosions, the null object. In case of explosives that were planted by someone (e.g. satchel charges), that unit is returned.\n    _bullet     = arg(2); // object, object that was fired.\n    _position   = arg(3); // position3D, position the bullet impacted (ASL).\n    _velocity   = arg(4); // vector3d, speed vector at which bullet impacted.\n    _selection  = arg(5); // array, list of strings with named selection of the object that were hit.\n    _ammo       = arg(6); // array, ammo info: [hit value, indirect hit value, indirect hit range, explosive damage, ammo class name] OR, if there is no shot object: [impulse value on object collided with,0,0,0]\n    _direction  = arg(7); // vector3d, vector that is orthogonal (perpendicular) to the surface struck. For example, if a wall was hit, vector would be pointing out of the wall at a 90 degree angle.\n    _radius     = arg(8); // number, radius (size) of component hit.\n    _surface    = arg(9); // string, surface type struck.\n    _direct     = arg(10); // boolean, true if object was directly hit, false if it was hit by indirect/splash damage.\n    $1\n}];\n" },
-        { "trigger": "Init (Event handler snippet)", "contents": "addEventHandler [\"Init\", {\n    _unit     = arg(0); // object, event owner, the created object\n    $1\n}];\n" },
-        { "trigger": "IncomingMissile (Event handler snippet)", "contents": "addEventHandler [\"IncomingMissile\", {\n    _unit     = arg(0); // object, object the event handler is assigned to\n    _ammo     = arg(1); // string, ammo type that was fired on the unit\n    _whoFired = arg(2); // object, object that fired the weapon\n    $1\n}];\n" },
-        { "trigger": "Killed (Event handler snippet)", "contents": "addEventHandler [\"Killed\", {\n    _unit   = arg(0); // object, event owner\n    _killer = arg(1); // object, object that killed the unit,\n                      // contains the unit itself in case of collisions.\n    $1\n}];\n" },
-        { "trigger": "LandedTouchDown (Event handler snippet)", "contents": "addEventHandler [\"LandedTouchDown\", {\n    _plane     = arg(0); // object, event owner\n    _airportID = arg(1); // number, ID of the airport (-1 for anything else).\n    $1\n}];\n" },
-        { "trigger": "LandedStopped (Event handler snippet)", "contents": "addEventHandler [\"LandedStopped\", {\n    _plane     = arg(0); // object, event owner\n    _airportID = arg(1); // number, ID of the airport (-1 for anything else).\n    $1\n}];\n" },
-        { "trigger": "Respawn (Event handler snippet)", "contents": "addEventHandler [\"Respawn\", {\n    _unit   = arg(0); // object, event owner\n    _corpse = arg(1); // object, object the event handler was assigned to, aka the corpse/unit player was previously controlling.\n    $1\n}];\n" },
-        { "trigger": "WeaponAssembled (Event handler snippet)", "contents": "addEventHandler [\"WeaponAssembled\", {\n    _unit   = arg(0); // object, event owner\n    _weapon = arg(1); // object, object of the assembled weapon.\n    $1\n}];\n" },
-        { "trigger": "WeaponDisassembled (Event handler snippet)", "contents": "addEventHandler [\"WeaponDisassembled\", {\n    _unit       = arg(0); // object, event owner\n    _primaryBag  = arg(1); // object, first backpack object which was weapon dissasembled into...\n    _secondaryBag = arg(2); // object, second backpack object which was weapon dissasembled into...\n    $1\n}];\n" },
-        { "trigger": "MPHit (Event handler snippet)", "contents": "addEventHandler [\"MPHit\", {\n    _unit     = arg(0); // object, event owner\n    _causedBy = arg(1); // object, object that caused the damage. Contains the\n                        // unit itself in case of collisions.\n    _damage   = arg(2); // number, Level of damage caused by the hit\n    $1\n}];\n" },
-        { "trigger": "MPKilled (Event handler snippet)", "contents": "addEventHandler [\"MPKilled\", {\n    _unit   = arg(0); // object, event owner\n    _killer = arg(1); // object, object that killed the unit. Contains the\n                      // unit itself in case of collisions.\n    $1\n}];\n" },
-        { "trigger": "MPRespawn (Event handler snippet)", "contents": "addEventHandler [\"MPRespawn\", {\n    _unit   = arg(0); // object, event owner\n    _corpse = arg(1); // object, object the event handler was assigned to,\n                      // aka the corpse/unit player was previously controlling.\n    $1\n}];\n" }
-    ]
+  "scope": "source.sqf - string.quoted.double.sqf, source.sqf - string.quoted.single.sqf, source.sqf - string.quoted.sqf",
+  "completions": [
+    {
+      "trigger": "ActionTargetChanged (EH)\tmission · 2 params",
+      "contents": "[\"ActionTargetChanged\", {\n    params [\"_newActionTarget\", \"_oldActionTarget\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Activate (EH)\tuser action · 1 params",
+      "contents": "[\"Activate\", {\n    params [\"_activated\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "AmmoExplodedNear (EH)\tstandard · 9 params",
+      "contents": "[\"AmmoExplodedNear\", {\n    params [\"_object\", \"_shot\", \"_position\", \"_velocity\", \"_ammo\", \"_explosive\", \"_indirectHit\", \"_invArmor\", \"_damage\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Analog (EH)\tuser action · 1 params",
+      "contents": "[\"Analog\", {\n    params [\"_value\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "AnimChanged (EH)\tstandard · 2 params",
+      "contents": "[\"AnimChanged\", {\n    params [\"_unit\", \"_anim\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "AnimDone (EH)\tstandard · 2 params",
+      "contents": "[\"AnimDone\", {\n    params [\"_unit\", \"_anim\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "AnimStateChanged (EH)\tstandard · 2 params",
+      "contents": "[\"AnimStateChanged\", {\n    params [\"_unit\", \"_anim\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ArtilleryShellFired (EH)\tmission · 8 params",
+      "contents": "[\"ArtilleryShellFired\", {\n    params [\"_vehicle\", \"_weapon\", \"_ammo\", \"_gunner\", \"_instigator\", \"_artilleryTarget\", \"_targetPosition\", \"_shell\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Assembled (EH)\tstandard · 4 params",
+      "contents": "[\"Assembled\", {\n    params [\"_entity\", \"_unit\", \"_primaryBag\", \"_secondaryBag\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Attached (EH)\tstandard · 6 params",
+      "contents": "[\"Attached\", {\n    params [\"_attachedObj\", \"_parentObj\", \"_isReattach\", \"_offset\", \"_memoryPointIndex\", \"_followBoneRotation\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "AttributesChanged3DEN (EH)\tstandard · 1 params",
+      "contents": "[\"AttributesChanged3DEN\", {\n    params [\"_object\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "BuildingChanged (EH)\tmission · 3 params",
+      "contents": "[\"BuildingChanged\", {\n    params [\"_from\", \"_to\", \"_isRuin\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ButtonClick (EH)\tuser interface · 1 params",
+      "contents": "[\"ButtonClick\", {\n    params [\"_control\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ButtonDblClick (EH)\tuser interface · 1 params",
+      "contents": "[\"ButtonDblClick\", {\n    params [\"_control\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ButtonDown (EH)\tuser interface · 1 params",
+      "contents": "[\"ButtonDown\", {\n    params [\"_control\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ButtonUp (EH)\tuser interface · 1 params",
+      "contents": "[\"ButtonUp\", {\n    params [\"_control\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CanDestroy (EH)\tuser interface · 2 params",
+      "contents": "[\"CanDestroy\", {\n    params [\"_control\", \"_exitCode\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CargoLoaded (EH)\tstandard · 2 params",
+      "contents": "[\"CargoLoaded\", {\n    params [\"_parentVehicle\", \"_cargoVehicle\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CargoUnloaded (EH)\tstandard · 2 params",
+      "contents": "[\"CargoUnloaded\", {\n    params [\"_parentVehicle\", \"_cargoVehicle\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Char (EH)\tuser interface · 2 params",
+      "contents": "[\"Char\", {\n    params [\"_displayOrControl\", \"_charCode\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CheckBoxesSelChanged (EH)\tuser interface · 3 params",
+      "contents": "[\"CheckBoxesSelChanged\", {\n    params [\"_control\", \"_selectedIndex\", \"_currentState\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Checked (EH)\tuser interface · 0 params",
+      "contents": "[\"Checked\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "CheckedChanged (EH)\tuser interface · 2 params",
+      "contents": "[\"CheckedChanged\", {\n    params [\"_control\", \"_checked\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ChildDestroyed (EH)\tuser interface · 3 params",
+      "contents": "[\"ChildDestroyed\", {\n    params [\"_display\", \"_closedChildDisplay\", \"_exitCode\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CombatModeChanged (EH)\tgroup · 2 params",
+      "contents": "[\"CombatModeChanged\", {\n    params [\"_group\", \"_newMode\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CommandChanged (EH)\tgroup · 2 params",
+      "contents": "[\"CommandChanged\", {\n    params [\"_group\", \"_newCommand\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CommandModeChanged (EH)\tmission · 2 params",
+      "contents": "[\"CommandModeChanged\", {\n    params [\"_isHighCommand\", \"_isForced\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Committed (EH)\tuser interface · 3 params",
+      "contents": "[\"Committed\", {\n    params [\"_control\", \"_animType\", \"_animTime\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ConnectionChanged3DEN (EH)\tstandard · 1 params",
+      "contents": "[\"ConnectionChanged3DEN\", {\n    params [\"_object\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ContainerClosed (EH)\tstandard · 2 params",
+      "contents": "[\"ContainerClosed\", {\n    params [\"_container\", \"_unit\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ContainerOpened (EH)\tstandard · 2 params",
+      "contents": "[\"ContainerOpened\", {\n    params [\"_container\", \"_unit\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ControlsShifted (EH)\tmission · 5 params",
+      "contents": "[\"ControlsShifted\", {\n    params [\"_newController\", \"_oldController\", \"_vehicle\", \"_copilotEnabled\", \"_controlsUnlocked\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorFeedbackMessage (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorFeedbackMessage\", {\n    params [\"_curator\", \"_errorID\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorGroupDoubleClicked (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorGroupDoubleClicked\", {\n    params [\"_curator\", \"_group\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorGroupPlaced (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorGroupPlaced\", {\n    params [\"_curator\", \"_group\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorGroupSelectionChanged (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorGroupSelectionChanged\", {\n    params [\"_curator\", \"_group\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorMarkerDeleted (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorMarkerDeleted\", {\n    params [\"_curator\", \"_marker\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorMarkerDoubleClicked (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorMarkerDoubleClicked\", {\n    params [\"_curator\", \"_marker\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorMarkerEdited (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorMarkerEdited\", {\n    params [\"_curator\", \"_marker\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorMarkerPlaced (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorMarkerPlaced\", {\n    params [\"_curator\", \"_marker\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorMarkerSelectionChanged (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorMarkerSelectionChanged\", {\n    params [\"_curator\", \"_marker\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorObjectDeleted (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorObjectDeleted\", {\n    params [\"_curator\", \"_entity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorObjectDoubleClicked (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorObjectDoubleClicked\", {\n    params [\"_curator\", \"_entity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorObjectEdited (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorObjectEdited\", {\n    params [\"_curator\", \"_entity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorObjectPlaced (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorObjectPlaced\", {\n    params [\"_curator\", \"_entity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorObjectRegistered (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorObjectRegistered\", {\n    params [\"_curator\", \"_input\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorObjectSelectionChanged (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorObjectSelectionChanged\", {\n    params [\"_curator\", \"_entity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorPinged (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorPinged\", {\n    params [\"_curator\", \"_player\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorSelectionPresetLoaded (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorSelectionPresetLoaded\", {\n    params [\"_curator\", \"_numkey\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorSelectionPresetSaved (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorSelectionPresetSaved\", {\n    params [\"_curator\", \"_numkey\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorWaypointDeleted (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorWaypointDeleted\", {\n    params [\"_curator\", \"_waypoint\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorWaypointDoubleClicked (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorWaypointDoubleClicked\", {\n    params [\"_curator\", \"_waypoint\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorWaypointEdited (EH)\tstandard · 3 params",
+      "contents": "[\"CuratorWaypointEdited\", {\n    params [\"_curator\", \"_group\", \"_waypointID\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorWaypointPlaced (EH)\tstandard · 3 params",
+      "contents": "[\"CuratorWaypointPlaced\", {\n    params [\"_curator\", \"_group\", \"_waypointID\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "CuratorWaypointSelectionChanged (EH)\tstandard · 2 params",
+      "contents": "[\"CuratorWaypointSelectionChanged\", {\n    params [\"_curator\", \"_waypoint\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Dammaged (EH)\tstandard · 7 params",
+      "contents": "[\"Dammaged\", {\n    params [\"_unit\", \"_hitSelection\", \"_damage\", \"_hitPartIndex\", \"_hitPoint\", \"_shooter\", \"_projectile\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Deactivate (EH)\tuser action · 1 params",
+      "contents": "[\"Deactivate\", {\n    params [\"_activated\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Deflected (EH)\tprojectile · 4 params",
+      "contents": "[\"Deflected\", {\n    params [\"_projectile\", \"_position\", \"_velocity\", \"_hitObject\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Deleted (EH)\tgroup · 1 params",
+      "contents": "[\"Deleted\", {\n    params [\"_group\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Destroy (EH)\tuser interface · 2 params",
+      "contents": "[\"Destroy\", {\n    params [\"_control\", \"_exitCode\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Detached (EH)\tstandard · 2 params",
+      "contents": "[\"Detached\", {\n    params [\"_attachedObj\", \"_parentObj\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Disassembled (EH)\tstandard · 4 params",
+      "contents": "[\"Disassembled\", {\n    params [\"_entity\", \"_primaryBag\", \"_secondaryBag\", \"_unit\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "DisplayOpened (EH)\tmission · 2 params",
+      "contents": "[\"DisplayOpened\", {\n    params [\"_display\", \"_configClass\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Dragged3DEN (EH)\tstandard · 1 params",
+      "contents": "[\"Dragged3DEN\", {\n    params [\"_object\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Draw (EH)\tuser interface · 1 params",
+      "contents": "[\"Draw\", {\n    params [\"_controlOrDisplay\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Draw2D (EH)\tmission · 0 params",
+      "contents": "[\"Draw2D\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "Draw3D (EH)\tmission · 0 params",
+      "contents": "[\"Draw3D\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "Drowned (EH)\tmission · 2 params",
+      "contents": "[\"Drowned\", {\n    params [\"_vehicle\", \"_drowned\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "EachFrame (EH)\tmission · 0 params",
+      "contents": "[\"EachFrame\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "EditChanged (EH)\tuser interface · 2 params",
+      "contents": "[\"EditChanged\", {\n    params [\"_control\", \"_newText\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Empty (EH)\tgroup · 1 params",
+      "contents": "[\"Empty\", {\n    params [\"_group\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "EnableAttackChanged (EH)\tgroup · 2 params",
+      "contents": "[\"EnableAttackChanged\", {\n    params [\"_group\", \"_attackEnabled\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Ended (EH)\tmission · 1 params",
+      "contents": "[\"Ended\", {\n    params [\"_endType\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "EnemyDetected (EH)\tgroup · 2 params",
+      "contents": "[\"EnemyDetected\", {\n    params [\"_group\", \"_newTarget\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Engine (EH)\tstandard · 2 params",
+      "contents": "[\"Engine\", {\n    params [\"_vehicle\", \"_engineState\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "EntityCreated (EH)\tmission · 1 params",
+      "contents": "[\"EntityCreated\", {\n    params [\"_entity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "EntityDeleted (EH)\tmission · 1 params",
+      "contents": "[\"EntityDeleted\", {\n    params [\"_entity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "EntityKilled (EH)\tmission · 4 params",
+      "contents": "[\"EntityKilled\", {\n    params [\"_unit\", \"_killer\", \"_instigator\", \"_useEffects\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "EntityRespawned (EH)\tmission · 2 params",
+      "contents": "[\"EntityRespawned\", {\n    params [\"_newEntity\", \"_oldEntity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "EpeContact (EH)\tstandard · 7 params",
+      "contents": "[\"EpeContact\", {\n    params [\"_object1\", \"_object2\", \"_selection1\", \"_selection2\", \"_force\", \"_reactVect\", \"_worldPos\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "EpeContactEnd (EH)\tstandard · 5 params",
+      "contents": "[\"EpeContactEnd\", {\n    params [\"_object1\", \"_object2\", \"_selection1\", \"_selection2\", \"_force\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "EpeContactStart (EH)\tstandard · 7 params",
+      "contents": "[\"EpeContactStart\", {\n    params [\"_object1\", \"_object2\", \"_selection1\", \"_selection2\", \"_force\", \"_reactForce\", \"_worldPos\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Explode (EH)\tprojectile · 3 params",
+      "contents": "[\"Explode\", {\n    params [\"_projectile\", \"_position\", \"_velocity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Explosion (EH)\tstandard · 3 params",
+      "contents": "[\"Explosion\", {\n    params [\"_vehicle\", \"_damage\", \"_explosionSource\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ExtensionCallback (EH)\tmission · 3 params",
+      "contents": "[\"ExtensionCallback\", {\n    params [\"_name\", \"_function\", \"_data\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Fired (EH)\tstandard · 8 params",
+      "contents": "[\"Fired\", {\n    params [\"_unit\", \"_weapon\", \"_muzzle\", \"_mode\", \"_ammo\", \"_magazine\", \"_projectile\", \"_gunner\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "FiredMan (EH)\tstandard · 8 params",
+      "contents": "[\"FiredMan\", {\n    params [\"_unit\", \"_weapon\", \"_muzzle\", \"_mode\", \"_ammo\", \"_magazine\", \"_projectile\", \"_vehicle\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "FiredNear (EH)\tstandard · 8 params",
+      "contents": "[\"FiredNear\", {\n    params [\"_unit\", \"_firer\", \"_distance\", \"_weapon\", \"_muzzle\", \"_mode\", \"_ammo\", \"_gunner\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Fleeing (EH)\tgroup · 2 params",
+      "contents": "[\"Fleeing\", {\n    params [\"_group\", \"_fleeingNow\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "FormationChanged (EH)\tgroup · 2 params",
+      "contents": "[\"FormationChanged\", {\n    params [\"_group\", \"_newFormation\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Fuel (EH)\tstandard · 2 params",
+      "contents": "[\"Fuel\", {\n    params [\"_vehicle\", \"_hasFuel\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Gear (EH)\tstandard · 2 params",
+      "contents": "[\"Gear\", {\n    params [\"_vehicle\", \"_gearState\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GestureChanged (EH)\tstandard · 2 params",
+      "contents": "[\"GestureChanged\", {\n    params [\"_unit\", \"_gesture\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GestureDone (EH)\tstandard · 2 params",
+      "contents": "[\"GestureDone\", {\n    params [\"_unit\", \"_gesture\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GetIn (EH)\tstandard · 4 params",
+      "contents": "[\"GetIn\", {\n    params [\"_vehicle\", \"_role\", \"_unit\", \"_turret\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GetInMan (EH)\tstandard · 4 params",
+      "contents": "[\"GetInMan\", {\n    params [\"_unit\", \"_role\", \"_vehicle\", \"_turret\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GetOut (EH)\tstandard · 5 params",
+      "contents": "[\"GetOut\", {\n    params [\"_vehicle\", \"_role\", \"_unit\", \"_turret\", \"_isEject\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GetOutMan (EH)\tstandard · 5 params",
+      "contents": "[\"GetOutMan\", {\n    params [\"_unit\", \"_role\", \"_vehicle\", \"_turret\", \"_isEject\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GroupCreated (EH)\tmission · 1 params",
+      "contents": "[\"GroupCreated\", {\n    params [\"_group\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GroupDeleted (EH)\tmission · 1 params",
+      "contents": "[\"GroupDeleted\", {\n    params [\"_group\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GroupIconClick (EH)\tmission · 9 params",
+      "contents": "[\"GroupIconClick\", {\n    params [\"_is3D\", \"_group\", \"_waypointId\", \"_mouseButton\", \"_posX\", \"_posY\", \"_shift\", \"_control\", \"_alt\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GroupIconOverEnter (EH)\tmission · 8 params",
+      "contents": "[\"GroupIconOverEnter\", {\n    params [\"_is3D\", \"_group\", \"_waypointId\", \"_posX\", \"_posY\", \"_shift\", \"_control\", \"_alt\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GroupIconOverLeave (EH)\tmission · 8 params",
+      "contents": "[\"GroupIconOverLeave\", {\n    params [\"_is3D\", \"_group\", \"_waypointId\", \"_posX\", \"_posY\", \"_shift\", \"_control\", \"_alt\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "GroupIdChanged (EH)\tgroup · 2 params",
+      "contents": "[\"GroupIdChanged\", {\n    params [\"_group\", \"_newGroupId\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HandleAccTime (EH)\tmission · 3 params",
+      "contents": "[\"HandleAccTime\", {\n    params [\"_currentTimeAcc\", \"_prevTimeAcc\", \"_messageSuppressed\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HandleChatMessage (EH)\tmission · 12 params",
+      "contents": "[\"HandleChatMessage\", {\n    params [\"_channel\", \"_owner\", \"_from\", \"_text\", \"_person\", \"_name\", \"_strID\", \"_forcedDisplay\", \"_isPlayerMessage\", \"_sentenceType\", \"_chatMessageType\", \"_params\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HandleDamage (EH)\tstandard · 10 params",
+      "contents": "[\"HandleDamage\", {\n    params [\"_unit\", \"_selection\", \"_damage\", \"_source\", \"_projectile\", \"_hitPartIndex\", \"_instigator\", \"_hitPoint\", \"_directHit\", \"_context\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HandleDisconnect (EH)\tmission · 4 params",
+      "contents": "[\"HandleDisconnect\", {\n    params [\"_unit\", \"_id\", \"_uid\", \"_name\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HandleHeal (EH)\tstandard · 5 params",
+      "contents": "[\"HandleHeal\", {\n    params [\"_injured\", \"_healer\", \"_isMedic\", \"_atVehicle\", \"_action\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HandleIdentity (EH)\tstandard · 1 params",
+      "contents": "[\"HandleIdentity\", {\n    params [\"_unit\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HandleRating (EH)\tstandard · 2 params",
+      "contents": "[\"HandleRating\", {\n    params [\"_unit\", \"_rating\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HandleScore (EH)\tstandard · 3 params",
+      "contents": "[\"HandleScore\", {\n    params [\"_unit\", \"_object\", \"_score\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HCGroupSelectionChanged (EH)\tmission · 2 params",
+      "contents": "[\"HCGroupSelectionChanged\", {\n    params [\"_group\", \"_isSelected\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Hit (EH)\tstandard · 4 params",
+      "contents": "[\"Hit\", {\n    params [\"_unit\", \"_source\", \"_damage\", \"_instigator\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HitExplosion (EH)\tprojectile · 5 params",
+      "contents": "[\"HitExplosion\", {\n    params [\"_projectile\", \"_hitEntity\", \"_projectileOwner\", \"_hitSelections\", \"_instigator\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HitPart (EH)\tprojectile · 10 params",
+      "contents": "[\"HitPart\", {\n    params [\"_projectile\", \"_hitEntity\", \"_projectileOwner\", \"_pos\", \"_velocity\", \"_normal\", \"_components\", \"_radius\", \"_surfaceType\", \"_instigator\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "HTMLLink (EH)\tuser interface · 2 params",
+      "contents": "[\"HTMLLink\", {\n    params [\"_control\", \"_url\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "IMEChar (EH)\tuser interface · 2 params",
+      "contents": "[\"IMEChar\", {\n    params [\"_control\", \"_charCode\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "IMEComposition (EH)\tuser interface · 2 params",
+      "contents": "[\"IMEComposition\", {\n    params [\"_control\", \"_charCode\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "IncomingMissile (EH)\tstandard · 5 params",
+      "contents": "[\"IncomingMissile\", {\n    params [\"_target\", \"_ammo\", \"_vehicle\", \"_instigator\", \"_missile\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Init (EH)\teden · 1 params",
+      "contents": "[\"Init\", {\n    params [\"_display3DEN\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "InventoryClosed (EH)\tstandard · 2 params",
+      "contents": "[\"InventoryClosed\", {\n    params [\"_unit\", \"_container\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "InventoryOpened (EH)\tstandard · 0 params",
+      "contents": "[\"InventoryOpened\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "JoystickButton (EH)\tlegacy · 0 params",
+      "contents": "[\"JoystickButton\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "KeyDown (EH)\tuser interface · 5 params",
+      "contents": "[\"KeyDown\", {\n    params [\"_displayOrControl\", \"_key\", \"_shift\", \"_ctrl\", \"_alt\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "KeyUp (EH)\tuser interface · 5 params",
+      "contents": "[\"KeyUp\", {\n    params [\"_displayOrControl\", \"_key\", \"_shift\", \"_ctrl\", \"_alt\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Killed (EH)\tstandard · 6 params",
+      "contents": "[\"Killed\", {\n    params [\"_unit\", \"_killer\", \"_instigator\", \"_useEffects\", \"_shot\", \"_real\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "KillFocus (EH)\tuser interface · 1 params",
+      "contents": "[\"KillFocus\", {\n    params [\"_control\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "KnowsAboutChanged (EH)\tgroup · 4 params",
+      "contents": "[\"KnowsAboutChanged\", {\n    params [\"_group\", \"_targetUnit\", \"_newKnowsAbout\", \"_oldKnowsAbout\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LandedStopped (EH)\tstandard · 3 params",
+      "contents": "[\"LandedStopped\", {\n    params [\"_plane\", \"_airportID\", \"_airportObject\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LandedTouchDown (EH)\tstandard · 3 params",
+      "contents": "[\"LandedTouchDown\", {\n    params [\"_plane\", \"_airportID\", \"_airportObject\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Landing (EH)\tstandard · 3 params",
+      "contents": "[\"Landing\", {\n    params [\"_plane\", \"_airportID\", \"_isCarrier\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LandingCanceled (EH)\tstandard · 3 params",
+      "contents": "[\"LandingCanceled\", {\n    params [\"_plane\", \"_airportID\", \"_isCarrier\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LaserTargetChanged (EH)\tstandard · 4 params",
+      "contents": "[\"LaserTargetChanged\", {\n    params [\"_unit\", \"_laserTarget\", \"_designatedTarget\", \"_turretPath\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LBDblClick (EH)\tuser interface · 2 params",
+      "contents": "[\"LBDblClick\", {\n    params [\"_control\", \"_selectedIndex\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LBDrag (EH)\tuser interface · 2 params",
+      "contents": "[\"LBDrag\", {\n    params [\"_control\", \"_listboxInfo\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LBDragging (EH)\tuser interface · 5 params",
+      "contents": "[\"LBDragging\", {\n    params [\"_control\", \"_xPos\", \"_yPos\", \"_listboxIDC\", \"_listboxInfo\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LBDrop (EH)\tuser interface · 5 params",
+      "contents": "[\"LBDrop\", {\n    params [\"_control\", \"_xPos\", \"_yPos\", \"_listboxIDC\", \"_listboxInfo\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LBListSelChanged (EH)\tuser interface · 2 params",
+      "contents": "[\"LBListSelChanged\", {\n    params [\"_control\", \"_selectedIndex\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LBSelChanged (EH)\tuser interface · 3 params",
+      "contents": "[\"LBSelChanged\", {\n    params [\"_control\", \"_lbCurSel\", \"_lbSelection\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LeaderChanged (EH)\tgroup · 2 params",
+      "contents": "[\"LeaderChanged\", {\n    params [\"_group\", \"_newLeader\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "LeaningChanged (EH)\tstandard · 3 params",
+      "contents": "[\"LeaningChanged\", {\n    params [\"_unit\", \"_newLeaning\", \"_oldLeaning\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Load (EH)\tuser interface · 2 params",
+      "contents": "[\"Load\", {\n    params [\"_displayOrControl\", \"_config\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Loaded (EH)\tmission · 1 params",
+      "contents": "[\"Loaded\", {\n    params [\"_saveType\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Local (EH)\tgroup · 2 params",
+      "contents": "[\"Local\", {\n    params [\"_group\", \"_isLocal\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MagazineReloading (EH)\tstandard · 8 params",
+      "contents": "[\"MagazineReloading\", {\n    params [\"_unit\", \"_weapon\", \"_muzzle\", \"_magazine\", \"_magazineClass\", \"_ammoCount\", \"_magazineID\", \"_magazineCreator\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MagazineUnloaded (EH)\tstandard · 8 params",
+      "contents": "[\"MagazineUnloaded\", {\n    params [\"_unit\", \"_weapon\", \"_muzzle\", \"_magazine\", \"_magazineClass\", \"_ammoCount\", \"_magazineID\", \"_magazineCreator\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Map (EH)\tmission · 2 params",
+      "contents": "[\"Map\", {\n    params [\"_mapIsOpened\", \"_mapIsForced\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MapSingleClick (EH)\tmission · 4 params",
+      "contents": "[\"MapSingleClick\", {\n    params [\"_units\", \"_pos\", \"_alt\", \"_shift\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MarkerCreated (EH)\tmission · 4 params",
+      "contents": "[\"MarkerCreated\", {\n    params [\"_marker\", \"_channelNumber\", \"_owner\", \"_local\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MarkerDeleted (EH)\tmission · 3 params",
+      "contents": "[\"MarkerDeleted\", {\n    params [\"_marker\", \"_local\", \"_deleter\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MarkerUpdated (EH)\tmission · 2 params",
+      "contents": "[\"MarkerUpdated\", {\n    params [\"_marker\", \"_local\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MenuSelected (EH)\tuser interface · 2 params",
+      "contents": "[\"MenuSelected\", {\n    params [\"_control\", \"_commandId\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MineActivated (EH)\tprojectile · 2 params",
+      "contents": "[\"MineActivated\", {\n    params [\"_projectile\", \"_isActive\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MouseButtonClick (EH)\tuser interface · 7 params",
+      "contents": "[\"MouseButtonClick\", {\n    params [\"_control\", \"_button\", \"_xPos\", \"_yPos\", \"_shift\", \"_ctrl\", \"_alt\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MouseButtonDblClick (EH)\tuser interface · 7 params",
+      "contents": "[\"MouseButtonDblClick\", {\n    params [\"_control\", \"_button\", \"_xPos\", \"_yPos\", \"_shift\", \"_ctrl\", \"_alt\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MouseButtonDown (EH)\tuser interface · 7 params",
+      "contents": "[\"MouseButtonDown\", {\n    params [\"_displayOrControl\", \"_button\", \"_xPos\", \"_yPos\", \"_shift\", \"_ctrl\", \"_alt\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MouseButtonUp (EH)\tuser interface · 7 params",
+      "contents": "[\"MouseButtonUp\", {\n    params [\"_displayOrControl\", \"_button\", \"_xPos\", \"_yPos\", \"_shift\", \"_ctrl\", \"_alt\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MouseEnter (EH)\tuser interface · 1 params",
+      "contents": "[\"MouseEnter\", {\n    params [\"_control\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MouseExit (EH)\tuser interface · 1 params",
+      "contents": "[\"MouseExit\", {\n    params [\"_control\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MouseHolding (EH)\tuser interface · 4 params",
+      "contents": "[\"MouseHolding\", {\n    params [\"_control\", \"_xPos\", \"_yPos\", \"_mouseOver\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MouseMoving (EH)\tuser interface · 4 params",
+      "contents": "[\"MouseMoving\", {\n    params [\"_control\", \"_xPos\", \"_yPos\", \"_mouseOver\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MouseZChanged (EH)\tuser interface · 2 params",
+      "contents": "[\"MouseZChanged\", {\n    params [\"_displayOrControl\", \"_scroll\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MPEnded (EH)\tmission · 0 params",
+      "contents": "[\"MPEnded\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "MPHit (EH)\tmultiplayer · 4 params",
+      "contents": "[\"MPHit\", {\n    params [\"_unit\", \"_causedBy\", \"_damage\", \"_instigator\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MPKilled (EH)\tmultiplayer · 4 params",
+      "contents": "[\"MPKilled\", {\n    params [\"_unit\", \"_killer\", \"_instigator\", \"_useEffects\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MPRespawn (EH)\tmultiplayer · 2 params",
+      "contents": "[\"MPRespawn\", {\n    params [\"_unit\", \"_corpse\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MusicStart (EH)\tmusic · 4 params",
+      "contents": "[\"MusicStart\", {\n    params [\"_musicClassName\", \"_eventHandlerID\", \"_currentPosition\", \"_totalLength\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "MusicStop (EH)\tmusic · 4 params",
+      "contents": "[\"MusicStop\", {\n    params [\"_musicClassName\", \"_eventHandlerID\", \"_currentPosition\", \"_totalLength\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ObjectMoved (EH)\tuser interface · 2 params",
+      "contents": "[\"ObjectMoved\", {\n    params [\"_control\", \"_offset\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnBeforeMissionPreview (EH)\teden · 1 params",
+      "contents": "[\"OnBeforeMissionPreview\", {\n    params [\"_isPreviewMultiplayer\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnConnectingEnd (EH)\teden · 3 params",
+      "contents": "[\"OnConnectingEnd\", {\n    params [\"_class\", \"_from\", \"_to\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnConnectingStart (EH)\teden · 2 params",
+      "contents": "[\"OnConnectingStart\", {\n    params [\"_class\", \"_from\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnCopy (EH)\teden · 0 params",
+      "contents": "[\"OnCopy\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnCut (EH)\teden · 0 params",
+      "contents": "[\"OnCut\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnDeleteUnits (EH)\teden · 0 params",
+      "contents": "[\"OnDeleteUnits\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnEditableEntityAdded (EH)\teden · 1 params",
+      "contents": "[\"OnEditableEntityAdded\", {\n    params [\"_entity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnEditableEntityRemoved (EH)\teden · 1 params",
+      "contents": "[\"OnEditableEntityRemoved\", {\n    params [\"_entity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnEntityAttributeChanged (EH)\teden · 2 params",
+      "contents": "[\"OnEntityAttributeChanged\", {\n    params [\"_entity\", \"_property\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnEntityDragged (EH)\teden · 1 params",
+      "contents": "[\"OnEntityDragged\", {\n    params [\"_entity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnEntityMenu (EH)\teden · 3 params",
+      "contents": "[\"OnEntityMenu\", {\n    params [\"_position\", \"_entity\", \"_listPath\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnEntityParentChanged (EH)\teden · 2 params",
+      "contents": "[\"OnEntityParentChanged\", {\n    params [\"_affectedEntity\", \"_newParentEntityID\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnGridChange (EH)\teden · 2 params",
+      "contents": "[\"OnGridChange\", {\n    params [\"_gridType\", \"_gridValue\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnHistoryChange (EH)\teden · 0 params",
+      "contents": "[\"OnHistoryChange\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMapClosed (EH)\teden · 0 params",
+      "contents": "[\"OnMapClosed\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMapOpened (EH)\teden · 0 params",
+      "contents": "[\"OnMapOpened\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMessage (EH)\teden · 1 params",
+      "contents": "[\"OnMessage\", {\n    params [\"_messageID\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMissionAttributeChanged (EH)\teden · 2 params",
+      "contents": "[\"OnMissionAttributeChanged\", {\n    params [\"_section\", \"_property\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMissionAutosave (EH)\teden · 0 params",
+      "contents": "[\"OnMissionAutosave\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMissionExportMP (EH)\teden · 0 params",
+      "contents": "[\"OnMissionExportMP\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMissionExportSP (EH)\teden · 0 params",
+      "contents": "[\"OnMissionExportSP\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMissionListChange (EH)\teden · 0 params",
+      "contents": "[\"OnMissionListChange\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMissionLoad (EH)\teden · 0 params",
+      "contents": "[\"OnMissionLoad\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMissionNew (EH)\teden · 0 params",
+      "contents": "[\"OnMissionNew\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMissionPreview (EH)\teden · 4 params",
+      "contents": "[\"OnMissionPreview\", {\n    params [\"_objects\", \"_groups\", \"_waypoints\", \"_markers\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMissionPreviewEnd (EH)\teden · 0 params",
+      "contents": "[\"OnMissionPreviewEnd\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMissionSave (EH)\teden · 0 params",
+      "contents": "[\"OnMissionSave\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMissionSaveAs (EH)\teden · 0 params",
+      "contents": "[\"OnMissionSaveAs\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnModeChange (EH)\teden · 0 params",
+      "contents": "[\"OnModeChange\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMoveGridDecrease (EH)\teden · 0 params",
+      "contents": "[\"OnMoveGridDecrease\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMoveGridIncrease (EH)\teden · 0 params",
+      "contents": "[\"OnMoveGridIncrease\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnMoveGridToggle (EH)\teden · 0 params",
+      "contents": "[\"OnMoveGridToggle\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnPaste (EH)\teden · 0 params",
+      "contents": "[\"OnPaste\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnPasteUnitOrig (EH)\teden · 0 params",
+      "contents": "[\"OnPasteUnitOrig\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnRedo (EH)\teden · 0 params",
+      "contents": "[\"OnRedo\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnRotateGridDecrease (EH)\teden · 0 params",
+      "contents": "[\"OnRotateGridDecrease\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnRotateGridIncrease (EH)\teden · 0 params",
+      "contents": "[\"OnRotateGridIncrease\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnRotateGridToggle (EH)\teden · 0 params",
+      "contents": "[\"OnRotateGridToggle\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnScaleGridToggle (EH)\teden · 0 params",
+      "contents": "[\"OnScaleGridToggle\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnSearchCreate (EH)\teden · 0 params",
+      "contents": "[\"OnSearchCreate\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnSearchEdit (EH)\teden · 0 params",
+      "contents": "[\"OnSearchEdit\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnSelectionChange (EH)\teden · 0 params",
+      "contents": "[\"OnSelectionChange\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnServerToggle (EH)\teden · 0 params",
+      "contents": "[\"OnServerToggle\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnSubmodeChange (EH)\teden · 0 params",
+      "contents": "[\"OnSubmodeChange\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnSurfaceSnapToggle (EH)\teden · 0 params",
+      "contents": "[\"OnSurfaceSnapToggle\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnTerrainNew (EH)\teden · 0 params",
+      "contents": "[\"OnTerrainNew\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnToggleMapIDs (EH)\teden · 0 params",
+      "contents": "[\"OnToggleMapIDs\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnToggleMapTextures (EH)\teden · 0 params",
+      "contents": "[\"OnToggleMapTextures\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnTogglePlaceEmptyVehicle (EH)\teden · 0 params",
+      "contents": "[\"OnTogglePlaceEmptyVehicle\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnUndo (EH)\teden · 0 params",
+      "contents": "[\"OnUndo\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnUserAdminStateChanged (EH)\tmission · 3 params",
+      "contents": "[\"OnUserAdminStateChanged\", {\n    params [\"_networkId\", \"_loggedIn\", \"_votedIn\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnUserClientStateChanged (EH)\tmission · 3 params",
+      "contents": "[\"OnUserClientStateChanged\", {\n    params [\"_networkId\", \"_clientStateNumber\", \"_clientState\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnUserConnected (EH)\tmission · 3 params",
+      "contents": "[\"OnUserConnected\", {\n    params [\"_networkId\", \"_clientStateNumber\", \"_clientState\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnUserDisconnected (EH)\tmission · 3 params",
+      "contents": "[\"OnUserDisconnected\", {\n    params [\"_networkId\", \"_clientStateNumber\", \"_clientState\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnUserKicked (EH)\tmission · 5 params",
+      "contents": "[\"OnUserKicked\", {\n    params [\"_networkId\", \"_kickTypeNumber\", \"_kickType\", \"_kickReason\", \"_kickMessageIncReason\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnUserSelectedPlayer (EH)\tmission · 3 params",
+      "contents": "[\"OnUserSelectedPlayer\", {\n    params [\"_networkId\", \"_playerObject\", \"_attempts\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OnVerticalToggle (EH)\teden · 0 params",
+      "contents": "[\"OnVerticalToggle\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnWidgetArea (EH)\teden · 0 params",
+      "contents": "[\"OnWidgetArea\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnWidgetNone (EH)\teden · 0 params",
+      "contents": "[\"OnWidgetNone\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnWidgetRotation (EH)\teden · 0 params",
+      "contents": "[\"OnWidgetRotation\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnWidgetScale (EH)\teden · 0 params",
+      "contents": "[\"OnWidgetScale\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnWidgetToggle (EH)\teden · 0 params",
+      "contents": "[\"OnWidgetToggle\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnWidgetTranslation (EH)\teden · 0 params",
+      "contents": "[\"OnWidgetTranslation\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OnWorkspacePartSwitch (EH)\teden · 0 params",
+      "contents": "[\"OnWorkspacePartSwitch\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "OpticsModeChanged (EH)\tstandard · 5 params",
+      "contents": "[\"OpticsModeChanged\", {\n    params [\"_unit\", \"_opticsClass\", \"_newMode\", \"_oldMode\", \"_isADS\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "OpticsSwitch (EH)\tstandard · 2 params",
+      "contents": "[\"OpticsSwitch\", {\n    params [\"_unit\", \"_isADS\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ParachuteLanded (EH)\tmission · 4 params",
+      "contents": "[\"ParachuteLanded\", {\n    params [\"_parachute\", \"_driver\", \"_attachedObjects\", \"_onwater\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "PathCalculated (EH)\tstandard · 2 params",
+      "contents": "[\"PathCalculated\", {\n    params [\"_unit\", \"_path\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Penetrated (EH)\tprojectile · 6 params",
+      "contents": "[\"Penetrated\", {\n    params [\"_projectile\", \"_hitObject\", \"_surfaceType\", \"_entryPoint\", \"_exitPoint\", \"_exitVector\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "PeriscopeElevationChanged (EH)\tstandard · 5 params",
+      "contents": "[\"PeriscopeElevationChanged\", {\n    params [\"_vehicle\", \"_turret\", \"_elevation\", \"_direction\", \"_userIsBlocked\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "PlayerConnected (EH)\tmission · 6 params",
+      "contents": "[\"PlayerConnected\", {\n    params [\"_id\", \"_uid\", \"_name\", \"_jip\", \"_owner\", \"_idStr\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "PlayerDisconnected (EH)\tmission · 6 params",
+      "contents": "[\"PlayerDisconnected\", {\n    params [\"_id\", \"_uid\", \"_name\", \"_jip\", \"_owner\", \"_idstr\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "PlayerViewChanged (EH)\tmission · 6 params",
+      "contents": "[\"PlayerViewChanged\", {\n    params [\"_oldUnit\", \"_newUnit\", \"_vehicleIn\", \"_oldCameraOn\", \"_newCameraOn\", \"_uav\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "PostInit (EH)\tstandard · 1 params",
+      "contents": "[\"PostInit\", {\n    params [\"_entity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "PostReset (EH)\tstandard · 0 params",
+      "contents": "[\"PostReset\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "PreloadFinished (EH)\tmission · 0 params",
+      "contents": "[\"PreloadFinished\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "PreloadStarted (EH)\tmission · 0 params",
+      "contents": "[\"PreloadStarted\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "ProjectileCreated (EH)\tmission · 1 params",
+      "contents": "[\"ProjectileCreated\", {\n    params [\"_projectile\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Put (EH)\tstandard · 3 params",
+      "contents": "[\"Put\", {\n    params [\"_unit\", \"_container\", \"_item\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "PylonChanged (EH)\tstandard · 4 params",
+      "contents": "[\"PylonChanged\", {\n    params [\"_vehicle\", \"_pylonIndex\", \"_oldMagazine\", \"_newMagazine\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "RegisteredToWorld3DEN (EH)\tstandard · 1 params",
+      "contents": "[\"RegisteredToWorld3DEN\", {\n    params [\"_object\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Reloaded (EH)\tstandard · 5 params",
+      "contents": "[\"Reloaded\", {\n    params [\"_unit\", \"_weapon\", \"_muzzle\", \"_newMagazine\", \"_oldMagazine\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Respawn (EH)\tstandard · 2 params",
+      "contents": "[\"Respawn\", {\n    params [\"_unit\", \"_corpse\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "RopeAttach (EH)\tstandard · 3 params",
+      "contents": "[\"RopeAttach\", {\n    params [\"_object1\", \"_rope\", \"_object2\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "RopeBreak (EH)\tstandard · 3 params",
+      "contents": "[\"RopeBreak\", {\n    params [\"_object1\", \"_rope\", \"_object2\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SaveGame (EH)\tmission · 1 params",
+      "contents": "[\"SaveGame\", {\n    params [\"_saveType\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ScriptError (EH)\tmission · 6 params",
+      "contents": "[\"ScriptError\", {\n    params [\"_errorText\", \"_sourceFile\", \"_lineNumber\", \"_errorPos\", \"_content\", \"_stackTraceOutput\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "ScriptSpawned (EH)\tmission · 7 params",
+      "contents": "[\"ScriptSpawned\", {\n    params [\"_data\", \"_fileName\", \"_content\", \"_hash\", \"_parentFileName\", \"_parentLine\", \"_parentScript\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SeatSwitched (EH)\tstandard · 3 params",
+      "contents": "[\"SeatSwitched\", {\n    params [\"_vehicle\", \"_unit1\", \"_unit2\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SeatSwitchedMan (EH)\tstandard · 3 params",
+      "contents": "[\"SeatSwitchedMan\", {\n    params [\"_unit1\", \"_unit2\", \"_vehicle\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SelectedActionChanged (EH)\tmission · 4 params",
+      "contents": "[\"SelectedActionChanged\", {\n    params [\"_caller\", \"_target\", \"_enumNumber\", \"_actionId\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SelectedActionPerformed (EH)\tmission · 4 params",
+      "contents": "[\"SelectedActionPerformed\", {\n    params [\"_caller\", \"_target\", \"_enumNumber\", \"_actionId\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SelectedRotorLibActionChanged (EH)\tmission · 4 params",
+      "contents": "[\"SelectedRotorLibActionChanged\", {\n    params [\"_caller\", \"_target\", \"_enumNumber\", \"_actionId\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SelectedRotorLibActionPerformed (EH)\tmission · 4 params",
+      "contents": "[\"SelectedRotorLibActionPerformed\", {\n    params [\"_caller\", \"_target\", \"_enumNumber\", \"_actionId\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Service (EH)\tmission · 5 params",
+      "contents": "[\"Service\", {\n    params [\"_serviceVehicle\", \"_servicedVehicle\", \"_serviceType\", \"_needsService\", \"_autoSupply\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SetFocus (EH)\tuser interface · 1 params",
+      "contents": "[\"SetFocus\", {\n    params [\"_control\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SliderPosChanged (EH)\tuser interface · 2 params",
+      "contents": "[\"SliderPosChanged\", {\n    params [\"_control\", \"_newValue\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SlotItemChanged (EH)\tstandard · 5 params",
+      "contents": "[\"SlotItemChanged\", {\n    params [\"_unit\", \"_name\", \"_slot\", \"_assigned\", \"_weapon\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SoundPlayed (EH)\tstandard · 2 params",
+      "contents": "[\"SoundPlayed\", {\n    params [\"_unit\", \"_soundID\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SpeedModeChanged (EH)\tgroup · 2 params",
+      "contents": "[\"SpeedModeChanged\", {\n    params [\"_group\", \"_newSpeedMode\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "SubmunitionCreated (EH)\tprojectile · 4 params",
+      "contents": "[\"SubmunitionCreated\", {\n    params [\"_projectile\", \"_subMunitionProjectile\", \"_position\", \"_velocity\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Suppressed (EH)\tstandard · 7 params",
+      "contents": "[\"Suppressed\", {\n    params [\"_unit\", \"_distance\", \"_shooter\", \"_instigator\", \"_ammoObject\", \"_ammoClassName\", \"_ammoConfig\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Take (EH)\tstandard · 3 params",
+      "contents": "[\"Take\", {\n    params [\"_unit\", \"_container\", \"_item\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TaskSetAsCurrent (EH)\tstandard · 2 params",
+      "contents": "[\"TaskSetAsCurrent\", {\n    params [\"_unit\", \"_task\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TeamSwitch (EH)\tmission · 2 params",
+      "contents": "[\"TeamSwitch\", {\n    params [\"_previousUnit\", \"_newUnit\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Timer (EH)\tuser interface · 0 params",
+      "contents": "[\"Timer\", {\n    $0\n}];"
+    },
+    {
+      "trigger": "ToolBoxSelChanged (EH)\tuser interface · 2 params",
+      "contents": "[\"ToolBoxSelChanged\", {\n    params [\"_control\", \"_selectedIndex\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TreeCollapsed (EH)\tuser interface · 2 params",
+      "contents": "[\"TreeCollapsed\", {\n    params [\"_control\", \"_selectionPath\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TreeDblClick (EH)\tuser interface · 2 params",
+      "contents": "[\"TreeDblClick\", {\n    params [\"_control\", \"_selectionPath\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TreeExpanded (EH)\tuser interface · 2 params",
+      "contents": "[\"TreeExpanded\", {\n    params [\"_control\", \"_selectionPath\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TreeFilterUpdated (EH)\tuser interface · 3 params",
+      "contents": "[\"TreeFilterUpdated\", {\n    params [\"_treeControl\", \"_searchControl\", \"_searchString\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TreeLButtonDown (EH)\tuser interface · 1 params",
+      "contents": "[\"TreeLButtonDown\", {\n    params [\"_control\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TreeMouseExit (EH)\tuser interface · 1 params",
+      "contents": "[\"TreeMouseExit\", {\n    params [\"_control\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TreeMouseHold (EH)\tuser interface · 2 params",
+      "contents": "[\"TreeMouseHold\", {\n    params [\"_control\", \"_path\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TreeMouseMove (EH)\tuser interface · 2 params",
+      "contents": "[\"TreeMouseMove\", {\n    params [\"_control\", \"_path\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TreeSelChanged (EH)\tuser interface · 2 params",
+      "contents": "[\"TreeSelChanged\", {\n    params [\"_control\", \"_selectionPath\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TurnIn (EH)\tstandard · 3 params",
+      "contents": "[\"TurnIn\", {\n    params [\"_vehicle\", \"_unit\", \"_turret\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "TurnOut (EH)\tstandard · 3 params",
+      "contents": "[\"TurnOut\", {\n    params [\"_vehicle\", \"_unit\", \"_turret\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "UAVCrewCreated (EH)\tmission · 3 params",
+      "contents": "[\"UAVCrewCreated\", {\n    params [\"_uav\", \"_driver\", \"_gunner\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "UnitJoined (EH)\tgroup · 2 params",
+      "contents": "[\"UnitJoined\", {\n    params [\"_group\", \"_newUnit\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "UnitKilled (EH)\tgroup · 5 params",
+      "contents": "[\"UnitKilled\", {\n    params [\"_group\", \"_unit\", \"_killer\", \"_instigator\", \"_useEffects\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "UnitLeft (EH)\tgroup · 2 params",
+      "contents": "[\"UnitLeft\", {\n    params [\"_group\", \"_oldUnit\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "Unload (EH)\tuser interface · 2 params",
+      "contents": "[\"Unload\", {\n    params [\"_display\", \"_exitCode\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "UnregisteredFromWorld3DEN (EH)\tstandard · 1 params",
+      "contents": "[\"UnregisteredFromWorld3DEN\", {\n    params [\"_object\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "VehicleAdded (EH)\tgroup · 2 params",
+      "contents": "[\"VehicleAdded\", {\n    params [\"_group\", \"_newVehicle\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "VehicleRemoved (EH)\tgroup · 2 params",
+      "contents": "[\"VehicleRemoved\", {\n    params [\"_group\", \"_oldVehicle\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "VideoStopped (EH)\tuser interface · 1 params",
+      "contents": "[\"VideoStopped\", {\n    params [\"_control\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "VisionModeChanged (EH)\tstandard · 7 params",
+      "contents": "[\"VisionModeChanged\", {\n    params [\"_person\", \"_visionMode\", \"_TIindex\", \"_visionModePrev\", \"_TIindexPrev\", \"_vehicle\", \"_turret\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "WaypointComplete (EH)\tgroup · 2 params",
+      "contents": "[\"WaypointComplete\", {\n    params [\"_group\", \"_waypointIndex\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "WeaponAssembled (EH)\tstandard · 4 params",
+      "contents": "[\"WeaponAssembled\", {\n    params [\"_unit\", \"_weapon\", \"_primaryBag\", \"_secondaryBag\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "WeaponChanged (EH)\tstandard · 8 params",
+      "contents": "[\"WeaponChanged\", {\n    params [\"_object\", \"_oldWeapon\", \"_newWeapon\", \"_oldMode\", \"_newMode\", \"_oldMuzzle\", \"_newMuzzle\", \"_turretIndex\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "WeaponDeployed (EH)\tstandard · 2 params",
+      "contents": "[\"WeaponDeployed\", {\n    params [\"_unit\", \"_isDeployed\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "WeaponDisassembled (EH)\tstandard · 4 params",
+      "contents": "[\"WeaponDisassembled\", {\n    params [\"_unit\", \"_primaryBag\", \"_secondaryBag\", \"_weapon\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "WeaponRested (EH)\tstandard · 2 params",
+      "contents": "[\"WeaponRested\", {\n    params [\"_unit\", \"_isRested\"];\n    $0\n}];"
+    }
+  ]
 }

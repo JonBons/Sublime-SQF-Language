@@ -461,6 +461,28 @@ test("Newer SQF 2.20+ commands and syntax are recognized", async () => {
   assertTokenScope(tokens, "objNull", "constant.language");
 });
 
+test("Generated event handler snippets include HEMTT parameter names", async () => {
+  const root = path.resolve(process.cwd(), "..", "..");
+  const snippets = JSON.parse(
+    await fs.readFile(
+      path.join(root, "SQF-EventHandlerSnippets.sublime-completions"),
+      "utf8"
+    )
+  );
+  const anim = snippets.completions.find(
+    (entry) =>
+      typeof entry === "object" &&
+      entry.trigger.startsWith("AnimChanged (EH)\t")
+  );
+
+  assert.ok(anim, "Expected an EH snippet for AnimChanged");
+  assert.ok(
+    anim.contents.includes('params ["_unit", "_anim"];'),
+    "Expected AnimChanged params from HEMTT"
+  );
+  assert.ok(anim.contents.includes("$0"), "Expected a snippet cursor");
+});
+
 test("Grammar survives malformed and unterminated input", async () => {
   const tokens = await tokenizeFixture("malformed.sqf");
   assert.ok(tokens.length > 0, "Expected tokenization to produce tokens");
@@ -487,13 +509,20 @@ test("Generated completion artifacts are deterministic and complete", async () =
     )
   );
 
+  const triggerOf = (entry) => {
+    if (typeof entry === "string") return entry;
+    assert.ok(typeof entry.trigger === "string", "Completion object needs a trigger");
+    return entry.trigger.split("\t", 1)[0];
+  };
+  const triggers = core.completions.map(triggerOf);
+
   assert.ok(
     core.scope.startsWith("source.sqf"),
     "Core completions must stay scoped to source.sqf"
   );
-  assert.ok(core.completions.includes("abs"), "Expected abs completion");
+  assert.ok(triggers.includes("abs"), "Expected abs completion");
   assert.ok(
-    core.completions.includes("diag_captureFrame"),
+    triggers.includes("diag_captureFrame"),
     "Expected normalized diag_captureFrame completion"
   );
   for (const command of [
@@ -505,14 +534,43 @@ test("Generated completion artifacts are deterministic and complete", async () =
     "regexMatch"
   ]) {
     assert.ok(
-      core.completions.includes(command),
+      triggers.includes(command),
       `Expected newer command ${command} in core completions`
     );
   }
   assert.ok(
-    core.completions.includes("BIS_fnc_localize"),
+    triggers.includes("BIS_fnc_localize"),
     "Expected official function completion"
   );
+
+  const getPylon = core.completions.find(
+    (entry) =>
+      typeof entry === "object" &&
+      entry.trigger.startsWith("getPylonMagazines\t")
+  );
+  assert.ok(getPylon, "Expected a rich getPylonMagazines completion");
+  assert.strictEqual(getPylon.contents, "getPylonMagazines");
+  assert.match(getPylon.trigger, /Unary/);
+  assert.match(getPylon.trigger, /Vehicle Loadouts/);
+
+  const player = core.completions.find(
+    (entry) => typeof entry === "object" && entry.trigger.startsWith("player\t")
+  );
+  assert.ok(player, "Expected a rich player completion");
+  assert.match(player.trigger, /Nular/);
+
+  const overloaded = core.completions.find(
+    (entry) => typeof entry === "object" && entry.trigger.startsWith("action\t")
+  );
+  assert.ok(overloaded, "Expected a rich action completion");
+  assert.match(overloaded.trigger, /Unary\/Binary/);
+
+  const legacy = core.completions.find(
+    (entry) => typeof entry === "object" && entry.trigger.startsWith("allSites\t")
+  );
+  assert.ok(legacy, "Expected a rich legacy completion");
+  assert.match(legacy.trigger, /Legacy/);
+
   assert.ok(events.completions.includes("AnimChanged"), "Expected AnimChanged event");
   assert.ok(
     community.completions.includes(
@@ -521,7 +579,7 @@ test("Generated completion artifacts are deterministic and complete", async () =
     "Expected a community function completion"
   );
 
-  const sorted = [...core.completions].sort((a, b) => {
+  const sorted = [...triggers].sort((a, b) => {
     const al = a.toLowerCase();
     const bl = b.toLowerCase();
     if (al < bl) return -1;
@@ -530,5 +588,5 @@ test("Generated completion artifacts are deterministic and complete", async () =
     if (a > b) return 1;
     return 0;
   });
-  assert.deepStrictEqual(core.completions, sorted, "Core completions must be sorted");
+  assert.deepStrictEqual(triggers, sorted, "Core completion triggers must be sorted");
 });

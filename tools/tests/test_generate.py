@@ -60,6 +60,8 @@ desc: Triggered when an animation changes.
 params:
 - name: unit
   type: Object
+- name: anim
+  type: String
 """
 
 FUNCTION_ARMA3 = """name: BIS_fnc_localize
@@ -156,7 +158,9 @@ class ArchiveTests(unittest.TestCase):
 
     def test_load_events(self):
         events = GENERATOR.load_events(self.archive, self.prefix)
-        self.assertEqual(events["animchanged"], "AnimChanged")
+        self.assertEqual(events["animchanged"]["name"], "AnimChanged")
+        self.assertEqual(events["animchanged"]["params"], ["unit", "anim"])
+        self.assertEqual(events["animchanged"]["category"], "standard")
 
     def test_load_functions(self):
         functions = GENERATOR.load_functions(self.archive, self.prefix)
@@ -266,14 +270,43 @@ class EndToEndTests(unittest.TestCase):
                 (output_dir / "SQF.sublime-completions").read_text(encoding="utf-8")
             )
             self.assertTrue(core["scope"].startswith("source.sqf"))
-            self.assertIn("abs", core["completions"])
-            self.assertIn("BIS_fnc_localize", core["completions"])
-            self.assertNotIn("ace_test_fnc_foo", core["completions"])
+            core_triggers = [
+                entry
+                if isinstance(entry, str)
+                else entry["trigger"].split("\t", 1)[0]
+                for entry in core["completions"]
+            ]
+            self.assertIn("abs", core_triggers)
+            self.assertIn("BIS_fnc_localize", core_triggers)
+            self.assertNotIn("ace_test_fnc_foo", core_triggers)
+
+            abs_entry = next(
+                entry
+                for entry in core["completions"]
+                if isinstance(entry, dict)
+                and entry["trigger"].startswith("abs\t")
+            )
+            self.assertIn("Unary", abs_entry["trigger"])
+            self.assertIn("Math", abs_entry["trigger"])
 
             events = json.loads(
                 (output_dir / "SQF-EventName.sublime-completions").read_text(encoding="utf-8")
             )
             self.assertIn("AnimChanged", events["completions"])
+
+            event_snippets = json.loads(
+                (output_dir / "SQF-EventHandlerSnippets.sublime-completions").read_text(
+                    encoding="utf-8"
+                )
+            )
+            anim_snippet = next(
+                entry
+                for entry in event_snippets["completions"]
+                if isinstance(entry, dict)
+                and entry["trigger"].startswith("AnimChanged (EH)\t")
+            )
+            self.assertIn('params ["_unit", "_anim"];', anim_snippet["contents"])
+            self.assertIn("$0", anim_snippet["contents"])
 
             community = json.loads(
                 (output_dir / "SQF-CommunityFunctions.sublime-completions").read_text(
@@ -299,6 +332,7 @@ class EndToEndTests(unittest.TestCase):
                 "SQF.tmLanguage",
                 "SQF.sublime-completions",
                 "SQF-EventName.sublime-completions",
+                "SQF-EventHandlerSnippets.sublime-completions",
                 "SQF-CommunityFunctions.sublime-completions",
             ):
                 self.assertEqual(

@@ -177,6 +177,35 @@ def validate_grammar(path: Path) -> dict:
     return grammar
 
 
+def completion_trigger(entry, label: str) -> str:
+    if isinstance(entry, str):
+        if not entry:
+            fail(f"{label}: empty completion")
+        return entry
+    if not isinstance(entry, dict):
+        fail(f"{label}: completion must be a string or object")
+    trigger = entry.get("trigger")
+    contents = entry.get("contents")
+    if not isinstance(trigger, str) or not trigger:
+        fail(f"{label}: completion object is missing a trigger")
+    if not isinstance(contents, str) or not contents:
+        fail(f"{label}: completion object is missing contents")
+    if "annotation" in entry and not isinstance(entry["annotation"], str):
+        fail(f"{label}: completion annotation must be a string")
+    return trigger
+
+
+def completion_sort_key(entry, label: str):
+    trigger = completion_trigger(entry, label)
+    base = trigger.split("\t", 1)[0]
+    payload = (
+        json.dumps(entry, sort_keys=True, ensure_ascii=False)
+        if isinstance(entry, dict)
+        else entry
+    )
+    return (base.lower(), base, payload)
+
+
 def validate_completions(path: Path, label: str) -> int:
     data = load_json(path)
     scope = data.get("scope")
@@ -187,14 +216,17 @@ def validate_completions(path: Path, label: str) -> int:
     completions = data.get("completions")
     if not isinstance(completions, list) or not completions:
         fail(f"{label}: completions must be a non-empty array")
-    if not all(isinstance(item, str) for item in completions):
-        fail(f"{label}: every completion must be a string")
 
-    lowered = [item.lower() for item in completions]
+    lowered = [
+        completion_trigger(item, label).split("\t", 1)[0].lower()
+        for item in completions
+    ]
     if len(lowered) != len(set(lowered)):
-        fail(f"{label}: duplicate completions")
+        fail(f"{label}: duplicate completion triggers")
 
-    expected_order = sorted(completions, key=lambda value: (value.lower(), value))
+    expected_order = sorted(
+        completions, key=lambda entry: completion_sort_key(entry, label)
+    )
     if completions != expected_order:
         fail(f"{label}: completions are not sorted deterministically")
 
@@ -270,6 +302,10 @@ def main(argv: list[str] | None = None) -> int:
     events = validate_completions(
         root / "SQF-EventName.sublime-completions", "SQF-EventName.sublime-completions"
     )
+    event_snippets = validate_completions(
+        root / "SQF-EventHandlerSnippets.sublime-completions",
+        "SQF-EventHandlerSnippets.sublime-completions",
+    )
     community = validate_completions(
         root / "SQF-CommunityFunctions.sublime-completions",
         "SQF-CommunityFunctions.sublime-completions",
@@ -286,6 +322,7 @@ def main(argv: list[str] | None = None) -> int:
         f"HEMTT {metadata.get('version', '?')}, "
         f"{metadata['counts'].get('commands', 0)} commands, "
         f"{events} events, "
+        f"{event_snippets} event snippets, "
         f"{completions} core completions, "
         f"{community} community completions"
     )
