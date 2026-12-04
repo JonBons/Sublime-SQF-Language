@@ -1,0 +1,3 @@
+# Event handler names present in older grammars but missing from the current
+# HEMTT wiki event index.
+JoystickButton

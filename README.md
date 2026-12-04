@@ -24,19 +24,82 @@ Or add the repo to Package Control:
 
 ## Definition Updates
 
-This repository includes a GitHub Action that checks the upstream SQF/Arma grammar definitions and regenerates artifacts automatically.
+The grammar and completions are generated from the [HEMTT wiki](https://github.com/hemtt/wiki/tree/dist) `dist` branch, which is the structured SQF command/event/function reference maintained by the HEMTT project ([wiki.hemtt.dev](https://wiki.hemtt.dev/)). This is the source used by the current generator.
 
-- **Schedule:** Every **Saturday at 13:00 UTC** (`0 13 * * 6`).
-- It runs `generate_sqf_template.py`, if changes are detected it commits the updated `SQF.tmLanguage` and completions. The commit message includes the upstream version (from [vlad333000/vscode-sqf](https://github.com/vlad333000/vscode-sqf)) and the short commit hash of the upstream change.
+Generated artifacts:
+
+| File | Contents |
+| --- | --- |
+| `SQF.tmLanguage` | TextMate plist consumed by Sublime Text, GitHub Linguist, and other TextMate-compatible editors. |
+| `SQF.sublime-completions` | SQF commands, control keywords, constants, preprocessor directives, and official Arma 3 functions (`BIS_fnc_*`, `BIN_fnc_*`). |
+| `SQF-EventName.sublime-completions` | Event handler names from the HEMTT event reference. |
+| `SQF-CommunityFunctions.sublime-completions` | ACE, CBA, Zen, and ACRE function names from the HEMTT function reference. |
+| `tools/hemtt-source.json` | Source version and generation counts for auditing. |
+
+A GitHub Action runs every **Saturday at 13:00 UTC** (`0 13 * * 6`) and:
+
+1. Downloads the HEMTT wiki `dist` archive once.
+2. Regenerates the artifacts above.
+3. Validates the plist/XML, the public grammar contract, and the generated completions.
+4. Runs the generator unit tests and the tokenization tests.
+5. Commits only when something changed. The commit message includes the HEMTT wiki version and the short upstream commit hash.
+
+Large upstream drops in command/event/function counts are refused by default so a bad upstream change cannot silently truncate the grammar. A maintainer can review the diff and rerun manually with `--allow-shrink`.
+
+## Regenerating locally
+
+```bash
+python tools/generate_sqf_template.py
+```
+
+The generator uses only the Python standard library. It downloads the HEMTT wiki archive automatically. Useful options:
+
+```bash
+python tools/generate_sqf_template.py --source path/to/dist.zip   # offline/local archive
+python tools/generate_sqf_template.py --output-dir /tmp/sqf-out   # write elsewhere
+python tools/generate_sqf_template.py --no-community              # skip community functions
+python tools/generate_sqf_template.py --allow-shrink              # override the count guard
+```
+
+Edit `tools/template_file` and regenerate; do not edit `SQF.tmLanguage` by hand. Entries that are no longer in the upstream reference but are still useful for existing scripts are kept in:
+
+- `tools/legacy_commands.txt`
+- `tools/legacy_functions.txt`
+- `tools/legacy_events.txt`
+- `tools/key_constants.txt` (completion-only `DIK_*` constants)
+
+## Testing
+
+```bash
+python tools/validate_artifacts.py
+python -m unittest discover -s tools/tests -p "test_*.py" -v
+
+cd tools/grammar-tests
+npm ci
+npm test
+```
+
+`tools/validate_artifacts.py` protects the public contract used by GitHub Linguist and downstream editors: the grammar name, `source.sqf` scope, UUID, file types, first-line match, command pattern, and completion ordering.
+
+## Compatibility
+
+- The package name, `source.sqf` scope, UUID, file types (`sqf`, `sqs`, `sqm`, `ext`), and `firstLineMatch` are unchanged.
+- Existing scope names such as `keyword.control.sqf`, `constant.language.sqf`, `support.function.sqf`, `variable.other.sqf`, `comment.line.double-slash.sqf`, and `constant.numeric.sqf` are retained. Newer sub-scopes (for example `keyword.operator.comparison.sqf`) only add detail.
+- GitHub Linguist can continue to consume the vendored `SQF.tmLanguage` without changes.
+
+Intentional scope corrections in this generation:
+
+- `:`, `!`, `&&`, `||`, and `>>` are now `keyword.operator.*` instead of being scoped as constants/control keywords.
+- Single-quoted strings are `string.quoted.single.sqf` (previously `string.quoted.sqf`).
+- `TAG_fnc_name` / `BIS_fnc_name` identifiers are `entity.name.function.sqf` (previously `variable.function.sqf`).
+- `and`, `or`, `not`, `mod`, and `in` are `keyword.operator.word.sqf` instead of control keywords/functions.
 
 ## Credits
 
-- **Language definitions:** Generated from the excellent work in [vlad333000/vscode-sqf](https://github.com/vlad333000/vscode-sqf).
-  The generator consumes:
-  - `sqf.tmLanguage.json`
-  - `arma-cfg.tmLanguage.json`
+- **Language reference:** [HEMTT wiki](https://github.com/hemtt/wiki/tree/dist) and the [HEMTT project](https://github.com/BrettMayson/HEMTT), which in turn document the [Bohemia Interactive Community Wiki](https://community.bistudio.com/).
+- **Previous source and Arma config grammar:** [vlad333000/vscode-sqf](https://github.com/vlad333000/vscode-sqf).
 
-Huge thanks to the maintainers and contributors of that project.
+Huge thanks to the maintainers and contributors of both projects.
 
 ## Contributing
 

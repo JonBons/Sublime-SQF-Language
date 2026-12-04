@@ -1,15 +1,25 @@
 name: Update SQF grammars
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      allow_shrink:
+        description: "Allow large command/event/function count drops (review the upstream diff first)"
+        type: boolean
+        default: false
   schedule:
-    - cron: "0 13 * * 6"  # runs every saturday at 13:00 UTC
+    - cron: "0 13 * * 6" # every Saturday at 13:00 UTC
+
+concurrency:
+  group: sqf-grammar-update
+  cancel-in-progress: false
 
 jobs:
   check-and-update:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
-      contents: write  # allows the workflow to push commits using GITHUB_TOKEN
+      contents: write # allow the workflow to push the regenerated artifacts
 
     steps:
       - name: Checkout
@@ -32,35 +42,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y jq libxml2-utils
 
-      - name: Install jq
-        run: sudo apt-get update && sudo apt-get install -y jq
-
-      - name: Fetch upstream grammars to temp (not committed)
-        run: |
-          set -euo pipefail
-          curl -sSfL "https://raw.githubusercontent.com/vlad333000/vscode-sqf/refs/heads/master/syntaxes/sqf.tmLanguage.json" \
-            -o /tmp/sqf.tmLanguage.json
-          curl -sSfL "https://raw.githubusercontent.com/vlad333000/vscode-sqf/refs/heads/master/syntaxes/arma-cfg.tmLanguage.json" \
-            -o /tmp/arma-cfg.tmLanguage.json
-
-      - name: Extract version from fetched sqf.tmLanguage.json
-        id: version
-        run: |
-          set -euo pipefail
-          VERSION=$(jq -r '.version // .informationVersion // empty' /tmp/sqf.tmLanguage.json)
-          if [ -z "$VERSION" ] || [ "$VERSION" = "null" ]; then
-            VERSION=$(date -u +'%Y-%m-%d')
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      # NEW: find the latest upstream commit touching the file
-      - name: Get upstream commit for sqf.tmLanguage.json
+      # Record the exact HEMTT wiki revision used for the commit message and
+      # audit trail. The generator itself downloads the dist branch archive.
+      - name: Get upstream HEMTT wiki commit
         id: upstream
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          API="https://api.github.com/repos/vlad333000/vscode-sqf/commits?path=syntaxes/sqf.tmLanguage.json&per_page=1&sha=master"
+          API="https://api.github.com/repos/hemtt/wiki/commits?sha=dist&per_page=1"
           RESP=$(curl -sSfL \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
@@ -71,33 +62,55 @@ jobs:
             echo "short=unknown" >> "$GITHUB_OUTPUT"
             echo "sha=" >> "$GITHUB_OUTPUT"
           else
-            SHORT=${SHA:0:7}
-            echo "short=$SHORT" >> "$GITHUB_OUTPUT"
+            echo "short=${SHA:0:7}" >> "$GITHUB_OUTPUT"
             echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Run generator
+        env:
+          ALLOW_SHRINK: ${{ github.event.inputs.allow_shrink }}
         run: |
           set -euo pipefail
-          python3 tools/generate_sqf_template.py
+          ARGS=()
+          case "${ALLOW_SHRINK,,}" in
+            true) ARGS+=(--allow-shrink) ;;
+          esac
+          python3 tools/generate_sqf_template.py "${ARGS[@]}"
 
-      - name: Sanity check plist/XML
-        run: bash tools/validate_grammar.sh
+      - name: Validate generated artifacts
+        run: |
+          set -euo pipefail
+          python3 tools/validate_artifacts.py
+          bash tools/validate_grammar.sh
+
+      - name: Run generator unit tests
+        run: python3 -m unittest discover -s tools/tests -p "test_*.py" -v
 
       - name: Install grammar test deps
         working-directory: tools/grammar-tests
-        run: npm install
+        run: npm ci
 
       - name: Run grammar tests (must pass before commit)
         working-directory: tools/grammar-tests
         run: npm test
 
+      - name: Read generated HEMTT version
+        id: version
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 -c "import json; print(json.load(open('tools/hemtt-source.json'))['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Detect changes in generated artifacts
         id: diff
         run: |
           set -euo pipefail
-          # Stage the files the generator updates
-          git add SQF.tmLanguage SQF.sublime-completions || true
+          git add -A -- \
+            SQF.tmLanguage \
+            SQF.sublime-completions \
+            SQF-EventName.sublime-completions \
+            SQF-CommunityFunctions.sublime-completions \
+            tools/hemtt-source.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
@@ -108,12 +121,13 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         run: |
           set -euo pipefail
+          git diff --cached --check
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          MSG="chore: update SQF grammar to v${{ steps.version.outputs.version }}"
+          MSG="chore: update SQF grammar to HEMTT wiki v${{ steps.version.outputs.version }}"
           if [ -n "${{ steps.upstream.outputs.short }}" ] && [ "${{ steps.upstream.outputs.short }}" != "unknown" ]; then
-            MSG="$MSG (vscode-sqf@${{ steps.upstream.outputs.short }})"
+            MSG="$MSG (hemtt/wiki@${{ steps.upstream.outputs.short }})"
           fi
 
           git commit -m "$MSG"

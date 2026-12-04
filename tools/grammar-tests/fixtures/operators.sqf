@@ -1,0 +1,26 @@
+// Symbolic and word operators
+private _a = 1;
+private _b = 2;
+private _sum = _a + _b;
+private _diff = _a - _b;
+private _product = _a * _b;
+private _quotient = _a / _b;
+private _remainder = _a % _b;
+private _power = _a ^ _b;
+private _same = _a == _b;
+private _different = _a != _b;
+private _less = _a < _b;
+private _lessEqual = _a <= _b;
+private _greater = _a > _b;
+private _greaterEqual = _a >= _b;
+private _both = _a && _b;
+private _either = _a || _b;
+private _negated = !_a;
+private _wordAnd = _a and _b;
+private _wordOr = _a or _b;
+private _wordNot = not _a;
+private _wordMod = _a mod _b;
+private _inArray = _a in [1, 2, 3];
+private _selected = [1, 2, 3] # 1;
+private _config = configFile >> "CfgVehicles";
+switch (_a) do { case 1: { hint "one"; }; default { hint "other"; }; };

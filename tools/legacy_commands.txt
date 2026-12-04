@@ -1,0 +1,21 @@
+# Commands present in older SQF grammars but not (or no longer) documented in the
+# HEMTT wiki. Keep these so existing scripts do not lose highlighting/completions.
+allSites
+createSite
+createTarget
+debugFSM
+debugLog
+deleteSite
+deleteTarget
+diag_resetFSM
+echo
+findCover
+getCustomAimingCoef
+hierarchyObjectsCount
+moveTarget
+plus
+setHideBehind
+setPosASL2
+setVehicleId
+textLog
+textLogFormat

@@ -1,0 +1,28 @@
+{
+  "source": "https://github.com/hemtt/wiki/tree/dist",
+  "sourceArchive": "https://codeload.github.com/hemtt/wiki/zip/refs/heads/dist",
+  "version": "2.22",
+  "counts": {
+    "commands": 2683,
+    "nular": 321,
+    "unary": 1363,
+    "binary": 1189,
+    "unaryOrBinary": 190,
+    "events": 304,
+    "functions": 6165,
+    "arma3Functions": 2061,
+    "communityFunctions": 4104,
+    "completions": 4977,
+    "legacyCommands": 19,
+    "legacyEvents": 1,
+    "legacyFunctions": 14
+  },
+  "functionsByMod": {
+    "ace": 2297,
+    "acre": 876,
+    "arma3": 2061,
+    "cba": 409,
+    "zen": 522
+  },
+  "communityCompletions": true
+}

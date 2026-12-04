@@ -1,0 +1,20 @@
+// Strings, numbers, variables, and function names
+private _string = "a ""quoted"" value";
+private _single = 'a ''quoted'' value';
+private _escape = "line\nbreak";
+private _hex = 0xFF;
+private _decimal = 1.5;
+private _leading = .5;
+private _scientific = 1e3;
+private _scientificNegative = 1.2e-3;
+private _thisValue = _this;
+private _xValue = _x;
+private _local = _localValue;
+private _forEach = _forEachIndex;
+private _exception = _exception;
+BIS_fnc_localize "STR_Test";
+TAG_fnc_doSomething = { params ["_unit"]; _unit setPos [1, 2, 3]; };
+private _nested = [{ [1, 2, 3] }, { [4, 5, 6] }];
+private _result = [1, 2, 3] apply { _x + 1 };
+diag_captureFrame 10;
+player addEventHandler ["Killed", { params ["_unit", "_killer"]; }];

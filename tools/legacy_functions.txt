@@ -1,0 +1,16 @@
+# Official BIS_fnc_* functions present in older grammars but missing from the
+# current HEMTT wiki function index.
+BIS_fnc_wpAngle
+BIS_fnc_wpCheckpoint
+BIS_fnc_wpFastRope
+BIS_fnc_wpFormation
+BIS_fnc_wpHover
+BIS_fnc_wpLand
+BIS_fnc_wpRestricted
+BIS_fnc_wpSlingLoadAttach
+BIS_fnc_wpSlingLoadDetach
+BIS_fnc_wpSlingLoadDrop
+BIS_fnc_wpSteady
+BIS_fnc_wpTimed
+BIS_fnc_wpTransport
+BIS_fnc_wpWinchLoad

@@ -174,3 +174,213 @@ test("Common SQF commands/functions emit function-like or support scopes", async
 
   assert.ok(sawSupportFunction, "Expected SQF commands to be scoped as functions/support");
 });
+
+async function tokenizeFixture(name) {
+  const grammarPath = path.resolve(process.cwd(), "..", "..", "SQF.tmLanguage");
+  const { grammar } = await loadGrammar(grammarPath);
+  const text = await fs.readFile(path.resolve(process.cwd(), "fixtures", name), "utf8");
+
+  let ruleStack = INITIAL;
+  const tokens = [];
+
+  for (const line of text.split(/\r?\n/)) {
+    const { tokens: lineTokens, ruleStack: next } = grammar.tokenizeLine(line, ruleStack);
+    ruleStack = next;
+
+    for (const token of lineTokens) {
+      const value = line.slice(token.startIndex, token.endIndex);
+      if (value.trim()) {
+        tokens.push({ text: value, scopes: token.scopes });
+      }
+    }
+  }
+
+  return tokens;
+}
+
+function tokensWithText(tokens, text) {
+  return tokens.filter((token) => token.text === text);
+}
+
+function assertTokenScope(tokens, text, scope, message) {
+  const matches = tokensWithText(tokens, text);
+  assert.ok(matches.length > 0, `Expected to find token ${JSON.stringify(text)}`);
+  assert.ok(
+    matches.some((token) => scopesContain(token.scopes, scope)),
+    message || `Expected ${JSON.stringify(text)} to have scope ${scope}`
+  );
+}
+
+test("Modern operators have distinct scopes", async () => {
+  const tokens = await tokenizeFixture("operators.sqf");
+
+  assertTokenScope(tokens, "==", "keyword.operator.comparison");
+  assertTokenScope(tokens, "!=", "keyword.operator.comparison");
+  assertTokenScope(tokens, "<=", "keyword.operator.comparison");
+  assertTokenScope(tokens, "&&", "keyword.operator.logical");
+  assertTokenScope(tokens, "||", "keyword.operator.logical");
+  assertTokenScope(tokens, "+", "keyword.operator.arithmetic");
+  assertTokenScope(tokens, "-", "keyword.operator.arithmetic");
+  assertTokenScope(tokens, "=", "keyword.operator.assignment");
+  assertTokenScope(tokens, "and", "keyword.operator.word");
+  assertTokenScope(tokens, "or", "keyword.operator.word");
+  assertTokenScope(tokens, "not", "keyword.operator.word");
+  assertTokenScope(tokens, "mod", "keyword.operator.word");
+  assertTokenScope(tokens, "in", "keyword.operator.word");
+  assertTokenScope(tokens, ">>", "keyword.operator");
+  assertTokenScope(tokens, "#", "keyword.operator");
+});
+
+test("Preprocessor directives and macros are scoped", async () => {
+  const tokens = await tokenizeFixture("preprocessor.sqf");
+
+  assertTokenScope(tokens, "define", "keyword.control.preprocessor.define");
+  assertTokenScope(tokens, "include", "keyword.control.preprocessor.include");
+  assertTokenScope(tokens, "ifdef", "keyword.control.preprocessor.conditional");
+  assertTokenScope(tokens, "pragma", "keyword.control.preprocessor.pragma");
+  assertTokenScope(tokens, "__A3_DEBUG__", "keyword.control.preprocessor.macro");
+  assert.ok(
+    tokens.some(
+      (token) =>
+        scopesContain(token.scopes, "string.quoted.double") &&
+        token.text.includes("file.hpp")
+    ),
+    "Expected the quoted include path to be scoped as a string"
+  );
+  assert.ok(
+    tokens.some(
+      (token) =>
+        scopesContain(token.scopes, "meta.preprocessor.define") &&
+        token.text.includes("(x + 1)")
+    ),
+    "Expected a backslash-continued #define body to stay in the define scope"
+  );
+});
+
+test("Strings, numbers, variables, and function names are modernized", async () => {
+  const tokens = await tokenizeFixture("modern.sqf");
+
+  assertTokenScope(tokens, "0xFF", "constant.numeric");
+  assertTokenScope(tokens, "1.5", "constant.numeric");
+  assertTokenScope(tokens, ".5", "constant.numeric");
+  assertTokenScope(tokens, "1e3", "constant.numeric");
+  assertTokenScope(tokens, "1.2e-3", "constant.numeric");
+
+  assertTokenScope(tokens, "_this", "variable.language");
+  assertTokenScope(tokens, "_x", "variable.language");
+  assertTokenScope(tokens, "_forEachIndex", "variable.language");
+  assertTokenScope(tokens, "_localValue", "variable.other");
+
+  assertTokenScope(tokens, "BIS_fnc_localize", "entity.name.function");
+  assertTokenScope(tokens, "TAG_fnc_doSomething", "entity.name.function");
+  assertTokenScope(tokens, "diag_captureFrame", "support.function");
+
+  // Double-quoted strings use "" as an escape, and single-quoted strings use ''.
+  assert.ok(
+    tokens.some(
+      (token) =>
+        scopesContain(token.scopes, "string.quoted.double") &&
+        token.text.includes("quoted")
+    ),
+    "Expected a double-quoted string token"
+  );
+  assert.ok(
+    tokens.some(
+      (token) =>
+        scopesContain(token.scopes, "string.quoted.single") &&
+        token.text.includes("quoted")
+    ),
+    "Expected a single-quoted string token"
+  );
+});
+
+test("Nested arrays and code blocks recurse into the grammar", async () => {
+  const tokens = await tokenizeFixture("modern.sqf");
+
+  assert.ok(
+    tokens.some((token) => scopesContain(token.scopes, "meta.array")),
+    "Expected meta.array scopes"
+  );
+  assert.ok(
+    tokens.some((token) => scopesContain(token.scopes, "meta.block")),
+    "Expected meta.block scopes"
+  );
+  assertTokenScope(tokens, "[", "punctuation.section.array.begin");
+  assertTokenScope(tokens, "{", "punctuation.section.block.begin");
+  assertTokenScope(tokens, "params", "support.function");
+  assertTokenScope(tokens, "apply", "support.function");
+});
+
+test("Control keywords, constants, and declarations do not become functions", async () => {
+  const tokens = await tokenizeFixture("modern.sqf");
+
+  // 'params' is a command, but the control/declaration/constant words are not.
+  assertTokenScope(tokens, "params", "support.function");
+  const controlTokens = await tokenizeFixture("control_flow.sqf");
+  assertTokenScope(controlTokens, "if", "keyword.control");
+  assertTokenScope(controlTokens, "then", "keyword.control");
+  assertTokenScope(controlTokens, "true", "constant.language");
+  assertTokenScope(controlTokens, "private", "keyword.declaration");
+
+  for (const token of controlTokens.filter((entry) => entry.text === "if")) {
+    assert.ok(
+      !scopesContain(token.scopes, "support.function"),
+      "if must not be scoped as a function"
+    );
+  }
+});
+
+test("Grammar survives malformed and unterminated input", async () => {
+  const tokens = await tokenizeFixture("malformed.sqf");
+  assert.ok(tokens.length > 0, "Expected tokenization to produce tokens");
+  // The point of this fixture is simply that no regex throws or hangs on
+  // unterminated strings/comments, arrays, blocks, directives or numbers.
+  assert.ok(
+    tokens.some((token) => token.text.includes("_unclosed")),
+    "Expected malformed input to still tokenize"
+  );
+});
+
+test("Generated completion artifacts are deterministic and complete", async () => {
+  const root = path.resolve(process.cwd(), "..", "..");
+  const core = JSON.parse(
+    await fs.readFile(path.join(root, "SQF.sublime-completions"), "utf8")
+  );
+  const events = JSON.parse(
+    await fs.readFile(path.join(root, "SQF-EventName.sublime-completions"), "utf8")
+  );
+  const community = JSON.parse(
+    await fs.readFile(
+      path.join(root, "SQF-CommunityFunctions.sublime-completions"),
+      "utf8"
+    )
+  );
+
+  assert.ok(core.completions.includes("abs"), "Expected abs completion");
+  assert.ok(
+    core.completions.includes("diag_captureFrame"),
+    "Expected normalized diag_captureFrame completion"
+  );
+  assert.ok(
+    core.completions.includes("BIS_fnc_localize"),
+    "Expected official function completion"
+  );
+  assert.ok(events.completions.includes("AnimChanged"), "Expected AnimChanged event");
+  assert.ok(
+    community.completions.includes(
+      "ace_advanced_ballistics_fnc_calculateAmmoTemperatureVelocityShift"
+    ),
+    "Expected a community function completion"
+  );
+
+  const sorted = [...core.completions].sort((a, b) => {
+    const al = a.toLowerCase();
+    const bl = b.toLowerCase();
+    if (al < bl) return -1;
+    if (al > bl) return 1;
+    if (a < b) return -1;
+    if (a > b) return 1;
+    return 0;
+  });
+  assert.deepStrictEqual(core.completions, sorted, "Core completions must be sorted");
+});

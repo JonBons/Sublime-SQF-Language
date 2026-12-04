@@ -6,14 +6,24 @@ on:
   pull_request:
     branches: ["**"]
 
+concurrency:
+  group: sqf-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test-grammar:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -25,12 +35,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxml2-utils
 
+      - name: Compile Python tools
+        run: python3 -m compileall -q tools
+
       - name: Sanity check plist/XML
         run: bash tools/validate_grammar.sh
 
+      - name: Validate generated artifacts
+        run: python3 tools/validate_artifacts.py
+
+      - name: Run generator unit tests
+        run: python3 -m unittest discover -s tools/tests -p "test_*.py" -v
+
       - name: Install grammar test deps
         working-directory: tools/grammar-tests
-        run: npm install
+        run: npm ci
 
       - name: Run grammar tests
         working-directory: tools/grammar-tests

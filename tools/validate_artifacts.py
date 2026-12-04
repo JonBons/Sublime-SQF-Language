@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Validate the generated SQF artifacts without external dependencies.
+
+This is intentionally stricter than "the file parses": it protects the public
+contract that GitHub Linguist and downstream editors rely on, and it catches a
+truncated/empty generation before the weekly workflow commits it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import plistlib
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+EXPECTED_NAME = "SQF"
+EXPECTED_SCOPE = "source.sqf"
+EXPECTED_UUID = "A36E13D0-57F2-3590-8ED7-F16B00AC67EC"
+EXPECTED_FILE_TYPES = {"sqf", "sqs", "sqm", "ext"}
+EXPECTED_FIRST_LINE = "//\\s*(?i:SQF)"
+MIN_COMMANDS = 2000
+MIN_EVENTS = 100
+MIN_FUNCTIONS = 1000
+
+
+class ValidationError(SystemExit):
+    pass
+
+
+def fail(message: str) -> None:
+    raise ValidationError(f"validation failed: {message}")
+
+
+def load_plist(path: Path) -> dict:
+    try:
+        with path.open("rb") as handle:
+            return plistlib.load(handle)
+    except (OSError, plistlib.InvalidFileException) as exc:
+        fail(f"could not parse {path}: {exc}")
+
+
+def load_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(f"could not parse {path}: {exc}")
+
+
+def validate_xml(path: Path) -> None:
+    try:
+        ET.parse(path)
+    except ET.ParseError as exc:
+        fail(f"{path} is not well-formed XML: {exc}")
+
+
+def validate_grammar(path: Path) -> dict:
+    validate_xml(path)
+    grammar = load_plist(path)
+
+    if grammar.get("name") != EXPECTED_NAME:
+        fail(f"grammar name changed: {grammar.get('name')!r}")
+    if grammar.get("scopeName") != EXPECTED_SCOPE:
+        fail(f"scopeName changed: {grammar.get('scopeName')!r}")
+    if grammar.get("uuid") != EXPECTED_UUID:
+        fail(f"uuid changed: {grammar.get('uuid')!r}")
+    if grammar.get("firstLineMatch") != EXPECTED_FIRST_LINE:
+        fail(f"firstLineMatch changed: {grammar.get('firstLineMatch')!r}")
+
+    file_types = set(grammar.get("fileTypes") or [])
+    missing = EXPECTED_FILE_TYPES - file_types
+    if missing:
+        fail(f"fileTypes lost: {sorted(missing)}")
+
+    patterns = grammar.get("patterns")
+    if not isinstance(patterns, list) or not patterns:
+        fail("patterns must be a non-empty array")
+
+    repository = grammar.get("repository")
+    if not isinstance(repository, dict) or "main" not in repository:
+        fail("repository.main is missing")
+
+    main_patterns = repository["main"].get("patterns")
+    if not isinstance(main_patterns, list) or not main_patterns:
+        fail("repository.main.patterns must be a non-empty array")
+
+    command_pattern = None
+    for pattern in main_patterns:
+        if pattern.get("name") == "support.function.sqf":
+            command_pattern = pattern.get("match")
+            break
+    if not command_pattern:
+        fail("support.function.sqf command pattern is missing")
+    if "$$" in command_pattern:
+        fail("unresolved placeholder in command pattern")
+
+    for command in ("abs", "setPos", "diag_captureFrame", "player", "allSites"):
+        if command.lower() not in command_pattern.lower():
+            fail(f"known command {command!r} is missing from the command pattern")
+
+    text = path.read_text(encoding="utf-8")
+    if "$$" in text:
+        fail("unresolved placeholder in grammar")
+
+    return grammar
+
+
+def validate_completions(path: Path, label: str) -> int:
+    data = load_json(path)
+    if not data.get("scope"):
+        fail(f"{label}: missing scope")
+    completions = data.get("completions")
+    if not isinstance(completions, list) or not completions:
+        fail(f"{label}: completions must be a non-empty array")
+    if not all(isinstance(item, str) for item in completions):
+        fail(f"{label}: every completion must be a string")
+
+    lowered = [item.lower() for item in completions]
+    if len(lowered) != len(set(lowered)):
+        fail(f"{label}: duplicate completions")
+
+    expected_order = sorted(completions, key=lambda value: (value.lower(), value))
+    if completions != expected_order:
+        fail(f"{label}: completions are not sorted deterministically")
+
+    return len(completions)
+
+
+def validate_metadata(path: Path, grammar: dict) -> dict:
+    metadata = load_json(path)
+    counts = metadata.get("counts")
+    if not isinstance(counts, dict):
+        fail("metadata.counts is missing")
+
+    if counts.get("commands", 0) < MIN_COMMANDS:
+        fail(f"metadata command count is suspiciously low: {counts.get('commands')}")
+    if counts.get("events", 0) < MIN_EVENTS:
+        fail(f"metadata event count is suspiciously low: {counts.get('events')}")
+    if counts.get("functions", 0) < MIN_FUNCTIONS:
+        fail(f"metadata function count is suspiciously low: {counts.get('functions')}")
+
+    return metadata
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=REPO_ROOT)
+    args = parser.parse_args(argv)
+
+    root = args.root
+    grammar = validate_grammar(root / "SQF.tmLanguage")
+    completions = validate_completions(root / "SQF.sublime-completions", "SQF.sublime-completions")
+    events = validate_completions(
+        root / "SQF-EventName.sublime-completions", "SQF-EventName.sublime-completions"
+    )
+    community = validate_completions(
+        root / "SQF-CommunityFunctions.sublime-completions",
+        "SQF-CommunityFunctions.sublime-completions",
+    )
+    metadata = validate_metadata(root / "tools" / "hemtt-source.json", grammar)
+
+    print(
+        "SQF artifacts valid: "
+        f"HEMTT {metadata.get('version', '?')}, "
+        f"{metadata['counts'].get('commands', 0)} commands, "
+        f"{events} events, "
+        f"{completions} core completions, "
+        f"{community} community completions"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except ValidationError as exc:
+        print(str(exc), file=sys.stderr)
+        raise SystemExit(1) from exc

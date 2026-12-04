@@ -1,205 +1,714 @@
 #!/usr/bin/env python3
+"""Generate Sublime Text SQF artifacts from the HEMTT wiki.
+
+The HEMTT wiki publishes one YAML file per SQF command, event handler and
+function on its ``dist`` branch:
+
+    https://github.com/hemtt/wiki/tree/dist
+
+This script downloads that branch as a single ZIP archive (or reads a local
+archive with ``--source``), extracts the information needed by the grammar,
+and writes:
+
+    SQF.tmLanguage
+    SQF.sublime-completions
+    SQF-EventName.sublime-completions
+    SQF-CommunityFunctions.sublime-completions
+    tools/hemtt-source.json
+
+It intentionally uses only the Python standard library.  The YAML files are
+read with a small, purpose-built parser for the handful of top-level keys we
+need (``name``, ``groups`` and ``syntax``), which keeps the weekly workflow
+dependency-free.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
 import json
 import os
 import re
+import sys
+import zipfile
 from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import unquote
 from urllib.request import Request, urlopen
-from urllib.error import URLError, HTTPError
+from xml.sax.saxutils import escape as xml_escape
 
-# -------- Raw sources (override via env if you like) --------
-RAW_SQF_URL = os.environ.get(
-    "SQF_TMLANGUAGE_URL",
-    "https://raw.githubusercontent.com/vlad333000/vscode-sqf/refs/heads/master/syntaxes/sqf.tmLanguage.json",
-)
-RAW_CFG_URL = os.environ.get(
-    "CFG_TMLANGUAGE_URL",
-    "https://raw.githubusercontent.com/vlad333000/vscode-sqf/refs/heads/master/syntaxes/arma-cfg.tmLanguage.json",
-)
+# ---------------------------------------------------------------------------
+# Configuration
+# ---------------------------------------------------------------------------
 
-# -------- Paths (relative to this script) --------
 ROOT = Path(__file__).resolve().parent
-TEMPLATE_PATH = ROOT / "template_file"          # existing template in your repo
-OUT_TMLANGUAGE = ROOT / "../SQF.tmLanguage"        # Sublime tmLanguage output
-OUT_COMPLETIONS = ROOT / "../SQF.sublime-completions"
+REPO_ROOT = ROOT.parent
 
-# -------- Stable explicit keyword sets (from your original script) --------
-SUBL_COMPLETIONS_BASE = [
-    "!","#define","#else","#endif","#ifdef","#ifndef","#include","#undef",":","__EVAL","__EXEC","__FILE__",
-    "__LINE__","_exception","_forEachIndex","_this","_thisFSM","_thisList","_thisScript","_x",
-]
+DEFAULT_SOURCE_URL = os.environ.get(
+    "HEMTT_WIKI_ZIP_URL",
+    "https://codeload.github.com/hemtt/wiki/zip/refs/heads/dist",
+)
+SOURCE_HOMEPAGE = "https://github.com/hemtt/wiki/tree/dist"
 
-CONTROL_KEYWORDS = [
-    "if","then","else","exitwith","while","do","switch","case","default","for","from","to","step","foreach",
-    "foreachmember","foreachmemberagent","foreachmemberteam","try","throw","catch","scopename",
-    "break","breakwith","breakto","breakout","continue","continuewith",
-    "with","call","spawn","preprocessfile","preprocessfilelinenumbers","execvm","execfsm",
-    "not","and","or"
-]
+OUT_TMLANGUAGE = REPO_ROOT / "SQF.tmLanguage"
+OUT_COMPLETIONS = REPO_ROOT / "SQF.sublime-completions"
+OUT_EVENTS = REPO_ROOT / "SQF-EventName.sublime-completions"
+OUT_COMMUNITY_FUNCTIONS = REPO_ROOT / "SQF-CommunityFunctions.sublime-completions"
+OUT_METADATA = ROOT / "hemtt-source.json"
 
-CONSTANT_KEYWORDS = [
-    "blufor","civilian","confignull","controlnull",
-    "displaynull","east","endl","false","grpnull","independent",
-    "linebreak","locationnull","nil","objnull","opfor","pi","resistance",
-    "scriptnull","sideambientlife","sideempty","sidelogic","sideunknown",
-    "tasknull","teammembernull","true","west",
-    "__eval","__exec","__file__","__line__"
-]
+TEMPLATE_PATH = ROOT / "template_file"
+LEGACY_COMMANDS_PATH = ROOT / "legacy_commands.txt"
+LEGACY_FUNCTIONS_PATH = ROOT / "legacy_functions.txt"
+LEGACY_EVENTS_PATH = ROOT / "legacy_events.txt"
+KEY_CONSTANTS_PATH = ROOT / "key_constants.txt"
 
-# Seed buckets (kept for compatibility; we’ll put parsed commands into NULAR by default)
-UNARY_KEYWORDS = {
-    "abs","acctime","acos","asin","atan","atan2","behaviour","breakto","breakout","boundingbox",
-    "boundingcenter","call","ceil","combatmode","cos","count","deleteat","diag_log","exp","floor",
-    "format","group","isnull","ln","log","max","min","objnull","player","random","round","select",
-    "sin","sqrt","str","tan","typename","vectordir","vectorup","vehicle"
+# Completion scope shared by all generated completion files.  It deliberately
+# excludes strings so command/function names are not suggested while typing
+# text inside a quoted string.
+COMPLETION_SCOPE = (
+    "source.sqf - string.quoted.double.sqf, "
+    "source.sqf - string.quoted.single.sqf, "
+    "source.sqf - string.quoted.sqf"
+)
+
+# Control-flow constructs.  These are kept as keyword.control rather than
+# support.function for backwards compatibility with existing themes/tests.
+CONTROL_KEYWORDS = {
+    "if", "then", "else", "exit", "exitwith", "while", "do", "switch", "case",
+    "default", "for", "from", "to", "step", "foreach", "foreachmember",
+    "foreachmemberagent", "foreachmemberteam", "foreachreversed", "try", "throw",
+    "catch", "scopename", "break", "breakwith", "breakto", "breakout",
+    "continue", "continuewith", "waituntil", "with", "call", "spawn",
+    "preprocessfile", "preprocessfilelinenumbers", "execvm", "execfsm",
 }
 
-BINARY_KEYWORDS = {
-    "isequalto","isequaltype"
+# Word operators.  SQF's ``a and b`` is an operator, not a function call.
+WORD_OPERATORS = {"and", "or", "not", "mod", "in"}
+
+# Language constants.
+CONSTANT_KEYWORDS = {
+    "blufor", "civilian", "confignull", "controlnull", "diaryrecordnull",
+    "displaynull", "east", "endl", "false", "grpnull", "independent",
+    "linebreak", "locationnull", "netobjnull", "nil", "objnull", "opfor", "pi",
+    "resistance", "scriptnull", "sideambientlife", "sideempty", "sideenemy",
+    "sidefriendly", "sidelogic", "sideunknown", "tasknull", "teammembernull",
+    "true", "west", "__eval", "__exec", "__file__", "__line__",
 }
 
-NULAR_KEYWORDS = {
-    "alive","daytime","diag_fps","false","isserver","isdedicated","ismultiplayer",
-    "missionname","pi","true","time","mapgridposition"
+# Magic variables available in scripts, event handlers, forEach bodies, etc.
+MAGIC_VARIABLES = {
+    "_exception", "_foreachindex", "_this", "_thisargs", "_thisevent",
+    "_thiseventhandler", "_thisfsm", "_thislist", "_thisscript",
+    "_thisscriptedeventhandler", "_x", "_y", "_fnc_scriptname",
+    "_fnc_scriptnameparent", "_self", "this", "thislist", "thistrigger",
 }
+
+# Symbolic operators documented by HEMTT.  These are handled by the static
+# operator rules in tools/template_file rather than by the command alternation.
+OPERATOR_SYMBOLS = {
+    "!", "!=", "#", "%", "&&", "*", "+", "-", "/", ":", "<", "<=", "=", "==",
+    ">", ">=", ">>", "^", "||",
+}
+
+# Common predefined preprocessor macros (completion-only; the grammar scopes
+# any __NAME__ macro generically).
+PREPROCESSOR_MACROS = {
+    "__A3_DEBUG__", "__ARMA__", "__ARMA3__", "__COUNTER__", "__COUNTER_RESET__",
+    "__DATE_ARR__", "__DATE_STR__", "__DATE_STR_ISO8601__", "__DAY__",
+    "__FILE__", "__FILE_NAME__", "__FILE_SHORT__", "__GAME_BUILD__",
+    "__GAME_VER__", "__GAME_VER_MAJ__", "__GAME_VER_MIN__", "__LINE__",
+    "__MONTH__", "__RAND_INT__", "__RAND_UINT__", "__TIME__", "__TIME_UTC__",
+    "__TIMESTAMP_UTC__", "__YEAR__", "__has_include",
+}
+
+# Extra completion-only entries for preprocessor directives and syntax that is
+# not a normal command.
+BASE_COMPLETIONS = {
+    "!", "#", "#define", "#else", "#elseif", "#endif", "#if", "#ifdef",
+    "#ifndef", "#include", "#pragma", "#undef", ":", ">>", "__EVAL", "__EXEC",
+    "__FILE__", "__LINE__", "private",
+} | PREPROCESSOR_MACROS
 
 IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+TOP_KEY_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_ ]*):(?:\s*(.*))?$")
+CALL_RE = re.compile(r"^-\s+call:\s*!?(Nular|Unary|Binary)\b")
 
-def fetch_json(url: str) -> dict:
-    """Fetch JSON from a URL using stdlib only."""
-    req = Request(url, headers={"User-Agent": "Sublime-SQF-Language generator/1.0"})
-    try:
-        with urlopen(req) as resp:
-            charset = resp.headers.get_content_charset() or "utf-8"
-            data = resp.read().decode(charset, errors="replace")
-            return json.loads(data)
-    except HTTPError as e:
-        raise SystemExit(f"HTTP error fetching {url}: {e.code} {e.reason}")
-    except URLError as e:
-        raise SystemExit(f"Network error fetching {url}: {e.reason}")
-    except json.JSONDecodeError as e:
-        raise SystemExit(f"JSON parse error from {url}: {e}")
 
-def extract_sqf_commands_from_vscode_grammar(sqf_grammar: dict) -> set:
+# ---------------------------------------------------------------------------
+# Small YAML-ish parser
+# ---------------------------------------------------------------------------
+
+def split_document(text: str) -> dict[str, tuple[str, list[str]]]:
+    """Return top-level ``key: value`` pairs from a HEMTT wiki YAML document.
+
+    The wiki files use simple YAML: scalar top-level keys and block values made
+    of ``- item`` lines or indented continuation lines.  We only need the
+    top-level keys, so this deliberately does not attempt to be a full YAML
+    parser (and avoids a PyYAML dependency in CI).
     """
-    The VS Code SQF grammar lists commands inside regex(es) under:
-      repository.operator.patterns[*] where name == "entity.name.function.sqf"
-    The regex looks like: (?i)\\b(?:cmd1|cmd2|...|cmdN)\\b
-    """
-    repo = sqf_grammar.get("repository", {})
-    operator = repo.get("operator", {})
-    patterns = operator.get("patterns", [])
 
-    cmd_regexes = []
-    for p in patterns:
-        if p.get("name") == "entity.name.function.sqf" and "match" in p:
-            cmd_regexes.append(p["match"])
+    lines = text.splitlines()
+    fields: dict[str, tuple[str, list[str]]] = {}
+    index = 0
 
-    commands = set()
-    for rx in cmd_regexes:
-        # Try to capture the alternation inside the first (?: ... ) group
-        m = re.search(r"\(\?:\s*(.+?)\)", rx)
-        if not m:
-            m = re.search(r"\(\?:(.+)\)", rx)
-        if not m:
+    while index < len(lines):
+        match = TOP_KEY_RE.match(lines[index])
+        if not match:
+            index += 1
             continue
 
-        alternation = m.group(1)
-        for item in alternation.split("|"):
-            token = item.strip()
-            token = re.sub(r"\\[bB]", "", token)         # drop \b remnants
-            token = re.sub(r"\(\?:.*\)", "", token)      # drop nested non-capture if any stray
-            token = token.strip()
-            if token and IDENT_RE.match(token):
-                commands.add(token)
+        key = match.group(1)
+        inline = (match.group(2) or "").strip()
+        index += 1
+        block: list[str] = []
+
+        while index < len(lines) and not TOP_KEY_RE.match(lines[index]):
+            block.append(lines[index])
+            index += 1
+
+        fields[key] = (inline, block)
+
+    return fields
+
+
+def scalar(value: str) -> str:
+    """Strip matching YAML single/double quotes from a scalar."""
+
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+        return value[1:-1]
+    return value
+
+
+def document_name(text: str) -> str | None:
+    fields = split_document(text)
+    if "name" not in fields:
+        return None
+
+    inline, block = fields["name"]
+    if inline:
+        return scalar(inline)
+    if block:
+        return scalar(block[0])
+    return None
+
+
+def parse_command_document(text: str) -> tuple[str | None, set[str], set[str]]:
+    """Return ``(name, arities, groups)`` for one command document."""
+
+    fields = split_document(text)
+    name: str | None = None
+    if "name" in fields:
+        inline, block = fields["name"]
+        if inline:
+            name = scalar(inline)
+        elif block:
+            name = scalar(block[0])
+
+    groups: set[str] = set()
+    for line in fields.get("groups", ("", []))[1]:
+        if line.startswith("- "):
+            groups.add(scalar(line[1:].strip()))
+
+    arities: set[str] = set()
+    for line in fields.get("syntax", ("", []))[1]:
+        match = CALL_RE.match(line.strip())
+        if match:
+            arities.add(match.group(1))
+
+    return name, arities, groups
+
+
+def normalize_command_name(name: str) -> str:
+    """HEMTT writes multi-word diagnostic commands as ``diag foo``."""
+
+    return re.sub(r"\s+", "_", name.strip())
+
+
+# ---------------------------------------------------------------------------
+# Source loading
+# ---------------------------------------------------------------------------
+
+def load_archive(source: str) -> zipfile.ZipFile:
+    if source.startswith(("http://", "https://")):
+        request = Request(
+            source,
+            headers={"User-Agent": "Sublime-SQF-Language generator/2.0"},
+        )
+        try:
+            with urlopen(request, timeout=120) as response:
+                data = response.read()
+        except HTTPError as exc:
+            raise SystemExit(
+                f"HTTP error fetching {source}: {exc.code} {exc.reason}"
+            ) from exc
+        except URLError as exc:
+            raise SystemExit(f"Network error fetching {source}: {exc.reason}") from exc
+    else:
+        path = Path(source)
+        if not path.exists():
+            raise SystemExit(f"Source archive not found: {path}")
+        data = path.read_bytes()
+
+    try:
+        return zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile as exc:
+        raise SystemExit(f"Source is not a valid ZIP archive: {source}") from exc
+
+
+def archive_prefix(names: list[str]) -> str:
+    if not names:
+        raise SystemExit("HEMTT wiki archive is empty")
+    first = names[0].split("/", 1)[0]
+    return f"{first}/"
+
+
+def read_version(archive: zipfile.ZipFile) -> str:
+    for name in archive.namelist():
+        if name.endswith("/version.txt") or name == "version.txt":
+            return archive.read(name).decode("utf-8", errors="replace").strip()
+    return "unknown"
+
+
+# ---------------------------------------------------------------------------
+# Data extraction
+# ---------------------------------------------------------------------------
+
+def load_commands(archive: zipfile.ZipFile, prefix: str) -> dict[str, dict]:
+    commands: dict[str, dict] = {}
+
+    for name in archive.namelist():
+        if not (name.startswith(f"{prefix}commands/") and name.endswith(".yml")):
+            continue
+
+        text = archive.read(name).decode("utf-8", errors="replace")
+        raw_name, arities, groups = parse_command_document(text)
+        if not raw_name:
+            raw_name = unquote(Path(name).stem)
+
+        command_name = normalize_command_name(raw_name)
+        if not IDENT_RE.match(command_name) and command_name not in OPERATOR_SYMBOLS:
+            raise SystemExit(
+                f"Unsupported command name {raw_name!r} in {name}. "
+                "Add it to OPERATOR_SYMBOLS and the operator rules in template_file."
+            )
+
+        key = command_name.lower()
+        if key not in commands:
+            commands[key] = {
+                "name": command_name,
+                "arity": set(),
+                "groups": set(),
+            }
+        commands[key]["arity"].update(arities)
+        commands[key]["groups"].update(groups)
 
     return commands
 
-def write_tm_language(template_text: str,
-                      control_keywords: set,
-                      constant_keywords: set,
-                      unary_keywords: set,
-                      binary_keywords: set,
-                      nular_keywords: set):
-    def to_alt(xs):
-        return "|".join(sorted(xs, key=str.lower))
 
-    generated = template_text
-    generated = generated.replace("$$CONTROL_KEYWORDS$$", to_alt(control_keywords))
-    generated = generated.replace("$$CONSTANT_KEYWORDS$$", to_alt(constant_keywords))
-    generated = generated.replace("$$UNARY_KEYWORDS$$", to_alt(unary_keywords))
-    generated = generated.replace("$$BINARY_KEYWORDS$$", to_alt(binary_keywords))
-    generated = generated.replace("$$NULAR_KEYWORDS$$", to_alt(nular_keywords))
+def load_events(archive: zipfile.ZipFile, prefix: str) -> dict[str, str]:
+    events: dict[str, str] = {}
 
-    OUT_TMLANGUAGE.write_text(generated, encoding="utf-8")
-    print(f"Wrote {OUT_TMLANGUAGE}")
+    for name in archive.namelist():
+        if not (name.startswith(f"{prefix}events/") and name.endswith(".yml")):
+            continue
 
-def write_sublime_completions(completions: set):
-    """Create/merge SQF.sublime-completions locally."""
-    completions = {c for c in completions if c}
+        text = archive.read(name).decode("utf-8", errors="replace")
+        fields = split_document(text)
+        event_name = None
+        if "id" in fields:
+            inline, block = fields["id"]
+            if inline:
+                event_name = scalar(inline)
+            elif block:
+                event_name = scalar(block[0])
+        if not event_name:
+            event_name = Path(name).stem
 
-    existing = []
-    if OUT_COMPLETIONS.exists():
-        try:
-            data = json.loads(OUT_COMPLETIONS.read_text(encoding="utf-8"))
-            existing = data.get("completions", []) or []
-        except Exception:
-            existing = []
+        event_name = event_name.strip()
+        if not IDENT_RE.match(event_name):
+            raise SystemExit(f"Unsupported event handler name {event_name!r} in {name}")
 
-    lowered_existing = {e.lower(): e for e in existing}
-    for c in completions:
-        if c.lower() not in lowered_existing:
-            lowered_existing[c.lower()] = c
+        events.setdefault(event_name.lower(), event_name)
 
-    merged = sorted(lowered_existing.values(), key=str.lower)
+    return events
+
+
+def load_functions(archive: zipfile.ZipFile, prefix: str) -> dict[str, dict[str, str]]:
+    functions: dict[str, dict[str, str]] = {}
+
+    for name in archive.namelist():
+        if not (name.startswith(f"{prefix}functions/") and name.endswith(".yml")):
+            continue
+
+        parts = name[len(prefix):].split("/")
+        if len(parts) < 3:
+            continue
+        mod = parts[1]
+
+        text = archive.read(name).decode("utf-8", errors="replace")
+        function_name = document_name(text) or unquote(Path(name).stem)
+        function_name = normalize_command_name(function_name)
+        if not IDENT_RE.match(function_name):
+            raise SystemExit(f"Unsupported function name {function_name!r} in {name}")
+
+        functions.setdefault(mod, {}).setdefault(function_name.lower(), function_name)
+
+    return functions
+
+
+def read_word_list(path: Path) -> list[str]:
+    if not path.exists():
+        print(f"warning: {path} does not exist", file=sys.stderr)
+        return []
+
+    values: list[str] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            values.append(line)
+    return values
+
+
+# ---------------------------------------------------------------------------
+# Output helpers
+# ---------------------------------------------------------------------------
+
+def unique_casefold(values) -> list[str]:
+    # Sorting first makes the canonical spelling deterministic even though the
+    # input is often a set (whose iteration order depends on hash randomization).
+    seen: dict[str, str] = {}
+    for value in sorted(values, key=lambda item: (item.lower(), item)):
+        if value:
+            seen.setdefault(value.lower(), value)
+    return list(seen.values())
+
+
+def sort_alpha(values) -> list[str]:
+    return sorted(unique_casefold(values), key=lambda value: (value.lower(), value))
+
+
+def sort_regex(values) -> list[str]:
+    # Longest first avoids backtracking through prefixes such as get/getPos.
+    return sorted(unique_casefold(values), key=lambda value: (-len(value), value.lower(), value))
+
+
+def regex_alternation(values) -> str:
+    return "|".join(xml_escape(value) for value in sort_regex(values))
+
+
+def write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+
+
+def write_completions(path: Path, completions) -> None:
     payload = {
-        "scope": "source.sqf",
-        "completions": merged
+        "scope": COMPLETION_SCOPE,
+        "completions": sort_alpha(completions),
     }
-    OUT_COMPLETIONS.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(f"Wrote {OUT_COMPLETIONS}")
+    write_text(path, json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
 
-def main():
-    if not TEMPLATE_PATH.exists():
-        raise SystemExit(f"Missing template_file at {TEMPLATE_PATH}")
 
-    # Fetch grammars from the raw GitHub URLs
-    print(f"Fetching SQF grammar from: {RAW_SQF_URL}")
-    sqf_grammar = fetch_json(RAW_SQF_URL)
+# ---------------------------------------------------------------------------
+# Generation
+# ---------------------------------------------------------------------------
 
-    # We fetch the CFG grammar too (handy for future extension)
-    print(f"Fetching Arma CFG grammar from: {RAW_CFG_URL}")
-    _cfg_grammar = fetch_json(RAW_CFG_URL)
+def build_context(archive: zipfile.ZipFile, prefix: str, legacy_commands: list[str]):
+    commands = load_commands(archive, prefix)
+    events = load_events(archive, prefix)
+    functions = load_functions(archive, prefix)
+    version = read_version(archive)
 
-    # Extract SQF commands from VS Code grammar
-    sqf_commands = extract_sqf_commands_from_vscode_grammar(sqf_grammar)
+    command_names = {item["name"] for item in commands.values()}
+    for name in legacy_commands:
+        if not IDENT_RE.match(name):
+            raise SystemExit(f"Invalid legacy command name: {name!r}")
+        command_names.add(name)
 
-    # Add new commands to NULAR only if not already in UNARY or BINARY
-    nular = set(NULAR_KEYWORDS)
-    for cmd in sqf_commands:
-        if cmd not in UNARY_KEYWORDS and cmd not in BINARY_KEYWORDS:
-            nular.add(cmd)
+    excluded_from_function_scope = {
+        value.lower()
+        for value in (
+            CONTROL_KEYWORDS | CONSTANT_KEYWORDS | WORD_OPERATORS | MAGIC_VARIABLES | {"private"}
+        )
+    }
 
-    unary = set(UNARY_KEYWORDS)
-    binary = set(BINARY_KEYWORDS)
+    grammar_commands = [
+        name
+        for name in command_names
+        if IDENT_RE.match(name) and name.lower() not in excluded_from_function_scope
+    ]
 
-    # Build completions
-    all_for_completions = set(SUBL_COMPLETIONS_BASE) \
-        | set(CONTROL_KEYWORDS) | set(CONSTANT_KEYWORDS) \
-        | unary | binary | nular | {"private"}
+    return {
+        "commands": commands,
+        "command_names": command_names,
+        "grammar_commands": grammar_commands,
+        "events": events,
+        "functions": functions,
+        "version": version,
+    }
 
-    # Apply template
-    template_text = TEMPLATE_PATH.read_text(encoding="utf-8")
-    write_tm_language(
-        template_text=template_text,
-        control_keywords=set(CONTROL_KEYWORDS),
-        constant_keywords=set(CONSTANT_KEYWORDS),
-        unary_keywords=unary,
-        binary_keywords=binary,
-        nular_keywords=nular
+
+def build_placeholders(context: dict) -> dict[str, str]:
+    return {
+        "SOURCE_VERSION": xml_escape(context["version"]),
+        "COMMAND_COUNT": str(len(context["commands"])),
+        "NULAR_COUNT": str(sum("Nular" in item["arity"] for item in context["commands"].values())),
+        "UNARY_COUNT": str(sum("Unary" in item["arity"] for item in context["commands"].values())),
+        "BINARY_COUNT": str(sum("Binary" in item["arity"] for item in context["commands"].values())),
+        "COMMANDS": regex_alternation(context["grammar_commands"]),
+        "CONTROL_KEYWORDS": regex_alternation(CONTROL_KEYWORDS),
+        "CONSTANT_KEYWORDS": regex_alternation(CONSTANT_KEYWORDS),
+        "WORD_OPERATORS": regex_alternation(WORD_OPERATORS),
+        "MAGIC_VARIABLES": regex_alternation(MAGIC_VARIABLES),
+    }
+
+
+def render_template(template: str, placeholders: dict[str, str]) -> str:
+    result = template
+    for key, value in placeholders.items():
+        result = result.replace(f"$${key}$$", value)
+
+    if "$$" in result:
+        raise SystemExit("Unresolved placeholder remains in generated grammar")
+    return result
+
+
+def guard_shrink(metadata: dict, context: dict, allow_shrink: bool) -> None:
+    if allow_shrink or not metadata:
+        return
+
+    previous = metadata.get("counts", {})
+    checks = [
+        ("commands", len(context["commands"]), 0.90),
+        ("events", len(context["events"]), 0.80),
+        ("functions", sum(len(items) for items in context["functions"].values()), 0.80),
+    ]
+
+    for key, current, factor in checks:
+        old = previous.get(key)
+        if isinstance(old, int) and old > 0 and current < old * factor:
+            raise SystemExit(
+                f"Refusing to shrink {key} from {old} to {current}. "
+                "Upstream may have changed unexpectedly; rerun with --allow-shrink "
+                "after reviewing the diff."
+            )
+
+
+def make_metadata(
+    context: dict,
+    source: str,
+    community_functions_path: Path | None,
+    core_completion_count: int,
+) -> dict:
+    commands = context["commands"]
+    functions = context["functions"]
+
+    arity_counts = {"Nular": 0, "Unary": 0, "Binary": 0, "UnaryOrBinary": 0}
+    for item in commands.values():
+        if "Nular" in item["arity"]:
+            arity_counts["Nular"] += 1
+        if "Unary" in item["arity"]:
+            arity_counts["Unary"] += 1
+        if "Binary" in item["arity"]:
+            arity_counts["Binary"] += 1
+        if {"Unary", "Binary"} <= item["arity"]:
+            arity_counts["UnaryOrBinary"] += 1
+
+    mod_counts = {mod: len(items) for mod, items in sorted(functions.items())}
+
+    return {
+        "source": SOURCE_HOMEPAGE,
+        "sourceArchive": source,
+        "version": context["version"],
+        "counts": {
+            "commands": len(commands),
+            "nular": arity_counts["Nular"],
+            "unary": arity_counts["Unary"],
+            "binary": arity_counts["Binary"],
+            "unaryOrBinary": arity_counts["UnaryOrBinary"],
+            "events": len(context["events"]),
+            "functions": sum(mod_counts.values()),
+            "arma3Functions": mod_counts.get("arma3", 0),
+            "communityFunctions": sum(
+                count for mod, count in mod_counts.items() if mod != "arma3"
+            ),
+            "completions": core_completion_count,
+        },
+        "functionsByMod": mod_counts,
+        "communityCompletions": bool(community_functions_path),
+    }
+
+
+def generate(args: argparse.Namespace) -> dict:
+    template_path = args.template or TEMPLATE_PATH
+    if not template_path.exists():
+        raise SystemExit(f"Missing grammar template: {template_path}")
+
+    output_dir = args.output_dir or REPO_ROOT
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    legacy_commands = read_word_list(LEGACY_COMMANDS_PATH)
+    legacy_functions = read_word_list(LEGACY_FUNCTIONS_PATH)
+    legacy_events = read_word_list(LEGACY_EVENTS_PATH)
+    key_constants = read_word_list(KEY_CONSTANTS_PATH)
+
+    archive = load_archive(args.source)
+    names = archive.namelist()
+    prefix = archive_prefix(names)
+
+    # Refuse to silently produce an empty grammar if the archive layout changes.
+    if not any(name.startswith(f"{prefix}commands/") for name in names):
+        raise SystemExit(
+            f"Archive {args.source} does not contain a commands/ directory"
+        )
+
+    context = build_context(archive, prefix, legacy_commands)
+
+    for event_name in legacy_events:
+        if not IDENT_RE.match(event_name):
+            raise SystemExit(f"Invalid legacy event name: {event_name!r}")
+        context["events"].setdefault(event_name.lower(), event_name)
+
+    previous_metadata = {}
+    if OUT_METADATA.exists():
+        try:
+            previous_metadata = json.loads(OUT_METADATA.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous_metadata = {}
+
+    guard_shrink(previous_metadata, context, args.allow_shrink)
+
+    template = template_path.read_text(encoding="utf-8")
+    rendered = render_template(template, build_placeholders(context))
+
+    tm_language_path = output_dir / OUT_TMLANGUAGE.name
+    completions_path = output_dir / OUT_COMPLETIONS.name
+    events_path = output_dir / OUT_EVENTS.name
+    community_path = output_dir / OUT_COMMUNITY_FUNCTIONS.name
+
+    write_text(tm_language_path, rendered)
+
+    command_completions = (
+        BASE_COMPLETIONS
+        | {name for name in context["command_names"] if IDENT_RE.match(name)}
+        | CONTROL_KEYWORDS
+        | CONSTANT_KEYWORDS
+        | WORD_OPERATORS
+        | MAGIC_VARIABLES
+        | set(key_constants)
+        | set(context["functions"].get("arma3", {}).values())
+        | set(legacy_functions)
     )
+    write_completions(completions_path, command_completions)
 
-    # Update completions
-    write_sublime_completions(all_for_completions)
+    write_completions(events_path, context["events"].values())
+
+    community_functions = []
+    for mod, items in context["functions"].items():
+        if mod != "arma3":
+            community_functions.extend(items.values())
+
+    if args.no_community:
+        community_functions_path = None
+        if community_path.exists():
+            community_path.unlink()
+    else:
+        community_functions_path = community_path
+        write_completions(community_path, community_functions)
+
+    source_label = (
+        args.source
+        if args.source.startswith(("http://", "https://"))
+        else "local archive"
+    )
+    metadata = make_metadata(
+        context,
+        source_label,
+        community_functions_path,
+        core_completion_count=len(sort_alpha(command_completions)),
+    )
+    metadata["counts"]["legacyCommands"] = len(legacy_commands)
+    metadata["counts"]["legacyEvents"] = len(legacy_events)
+    metadata["counts"]["legacyFunctions"] = len(legacy_functions)
+
+    if not args.skip_metadata:
+        write_text(OUT_METADATA, json.dumps(metadata, indent=2) + "\n")
+
+    summary = {
+        "version": metadata["version"],
+        "counts": metadata["counts"],
+        "outputs": [
+            str(tm_language_path),
+            str(completions_path),
+            str(events_path),
+        ]
+        + ([str(community_functions_path)] if community_functions_path else []),
+    }
+
+    if args.summary_json:
+        write_text(args.summary_json, json.dumps(summary, indent=2) + "\n")
+
+    return summary
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--source",
+        default=DEFAULT_SOURCE_URL,
+        help="HEMTT wiki dist ZIP URL or path to a local ZIP archive",
+    )
+    parser.add_argument(
+        "--template",
+        type=Path,
+        default=TEMPLATE_PATH,
+        help="Path to the plist template",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=REPO_ROOT,
+        help="Directory for generated grammar/completion files",
+    )
+    parser.add_argument(
+        "--no-community",
+        action="store_true",
+        help="Do not generate SQF-CommunityFunctions.sublime-completions",
+    )
+    parser.add_argument(
+        "--allow-shrink",
+        action="store_true",
+        help="Allow the command/event/function counts to drop significantly",
+    )
+    parser.add_argument(
+        "--skip-metadata",
+        action="store_true",
+        help="Do not write tools/hemtt-source.json",
+    )
+    parser.add_argument(
+        "--summary-json",
+        type=Path,
+        default=None,
+        help="Write a JSON generation summary to this path",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    try:
+        summary = generate(args)
+    except SystemExit:
+        raise
+    except Exception as exc:  # pragma: no cover - defensive top-level handler
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    print(json.dumps(summary, indent=2))
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
