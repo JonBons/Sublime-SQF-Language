@@ -70,13 +70,26 @@ function scopesContain(scopes, needle) {
   return scopes.some((s) => s.includes(needle));
 }
 
-test("SQF.tmLanguage is well-formed plist with required keys", async () => {
+test("SQF.tmLanguage has the metadata contract Linguist/starry-night expect", async () => {
   const grammarPath = path.resolve(process.cwd(), "..", "..", "SQF.tmLanguage");
   const xml = await fs.readFile(grammarPath, "utf8");
   const json = plist.parse(xml);
-  assert.ok(json.name, "Grammar must have a name");
-  assert.ok(json.scopeName, "Grammar must have a scopeName");
+
+  assert.strictEqual(json.name, "SQF");
+  assert.strictEqual(json.scopeName, "source.sqf");
+  assert.strictEqual(json.uuid, "A36E13D0-57F2-3590-8ED7-F16B00AC67EC");
+  assert.strictEqual(json.firstLineMatch, "//\\s*(?i:SQF)");
+
+  for (const extension of ["sqf", "sqs", "sqm", "ext"]) {
+    assert.ok(
+      json.fileTypes.includes(extension),
+      `Grammar fileTypes must include ${extension}`
+    );
+  }
+
   assert.ok(Array.isArray(json.patterns), "Grammar must have patterns array");
+  assert.ok(json.patterns.length > 0, "Grammar patterns must not be empty");
+  assert.ok(json.repository?.main?.patterns?.length, "repository.main must have patterns");
 });
 
 test("Tokenization basic: comments/strings/numbers/keywords recognized", async () => {
@@ -356,6 +369,10 @@ test("Generated completion artifacts are deterministic and complete", async () =
     )
   );
 
+  assert.ok(
+    core.scope.startsWith("source.sqf"),
+    "Core completions must stay scoped to source.sqf"
+  );
   assert.ok(core.completions.includes("abs"), "Expected abs completion");
   assert.ok(
     core.completions.includes("diag_captureFrame"),

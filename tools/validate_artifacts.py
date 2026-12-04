@@ -26,6 +26,29 @@ MIN_COMMANDS = 2000
 MIN_EVENTS = 100
 MIN_FUNCTIONS = 1000
 
+# Downstream themes, Linguist, starry-night and Sublime packages rely on these
+# established scope names. New sub-scopes are fine; losing these is not.
+REQUIRED_SCOPES = {
+    "keyword.control.sqf",
+    "constant.language.sqf",
+    "support.function.sqf",
+    "string.quoted.double.sqf",
+    "string.quoted.single.sqf",
+    "comment.line.double-slash.sqf",
+    "comment.block.sqf",
+    "constant.numeric.sqf",
+    "variable.other.sqf",
+    "variable.language.sqf",
+    "keyword.declaration.sqf",
+    "keyword.operator.comparison.sqf",
+    "keyword.operator.logical.sqf",
+    "keyword.operator.arithmetic.sqf",
+    "keyword.operator.assignment.sqf",
+    "entity.name.function.sqf",
+    "meta.array.sqf",
+    "meta.block.sqf",
+}
+
 
 class ValidationError(SystemExit):
     pass
@@ -87,6 +110,15 @@ def validate_grammar(path: Path) -> dict:
     if not isinstance(main_patterns, list) or not main_patterns:
         fail("repository.main.patterns must be a non-empty array")
 
+    scope_names = {
+        pattern.get("name")
+        for pattern in main_patterns
+        if isinstance(pattern.get("name"), str)
+    }
+    missing_scopes = REQUIRED_SCOPES - scope_names
+    if missing_scopes:
+        fail(f"required grammar scopes lost: {sorted(missing_scopes)}")
+
     command_pattern = None
     for pattern in main_patterns:
         if pattern.get("name") == "support.function.sqf":
@@ -110,8 +142,11 @@ def validate_grammar(path: Path) -> dict:
 
 def validate_completions(path: Path, label: str) -> int:
     data = load_json(path)
-    if not data.get("scope"):
+    scope = data.get("scope")
+    if not scope:
         fail(f"{label}: missing scope")
+    if not scope.startswith(EXPECTED_SCOPE):
+        fail(f"{label}: scope does not start with {EXPECTED_SCOPE}: {scope!r}")
     completions = data.get("completions")
     if not isinstance(completions, list) or not completions:
         fail(f"{label}: completions must be a non-empty array")
@@ -129,8 +164,20 @@ def validate_completions(path: Path, label: str) -> int:
     return len(completions)
 
 
-def validate_metadata(path: Path, grammar: dict) -> dict:
+def validate_metadata(
+    path: Path,
+    core_completions: int,
+    event_completions: int,
+    community_completions: int,
+) -> dict:
     metadata = load_json(path)
+    if not isinstance(metadata.get("version"), str) or not metadata["version"]:
+        fail("metadata.version is missing")
+    if not isinstance(metadata.get("source"), str) or not metadata["source"].startswith(
+        "https://github.com/hemtt/wiki"
+    ):
+        fail(f"metadata.source is unexpected: {metadata.get('source')!r}")
+
     counts = metadata.get("counts")
     if not isinstance(counts, dict):
         fail("metadata.counts is missing")
@@ -142,6 +189,36 @@ def validate_metadata(path: Path, grammar: dict) -> dict:
     if counts.get("functions", 0) < MIN_FUNCTIONS:
         fail(f"metadata function count is suspiciously low: {counts.get('functions')}")
 
+    if counts.get("completions") != core_completions:
+        fail(
+            "metadata.completions does not match SQF.sublime-completions: "
+            f"{counts.get('completions')} != {core_completions}"
+        )
+    if counts.get("events") != event_completions:
+        fail(
+            "metadata.events does not match SQF-EventName.sublime-completions: "
+            f"{counts.get('events')} != {event_completions}"
+        )
+    if counts.get("communityFunctions") != community_completions:
+        fail(
+            "metadata.communityFunctions does not match "
+            "SQF-CommunityFunctions.sublime-completions: "
+            f"{counts.get('communityFunctions')} != {community_completions}"
+        )
+
+    functions_by_mod = metadata.get("functionsByMod")
+    if not isinstance(functions_by_mod, dict):
+        fail("metadata.functionsByMod is missing")
+    if sum(functions_by_mod.values()) != counts.get("functions"):
+        fail("metadata.functionsByMod does not sum to metadata.counts.functions")
+    if functions_by_mod.get("arma3", 0) != counts.get("arma3Functions"):
+        fail("metadata.arma3Functions does not match functionsByMod.arma3")
+
+    for key in ("legacyCommands", "legacyEvents", "legacyFunctions"):
+        value = counts.get(key)
+        if not isinstance(value, int) or value < 0:
+            fail(f"metadata.counts.{key} must be a non-negative integer")
+
     return metadata
 
 
@@ -151,7 +228,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     root = args.root
-    grammar = validate_grammar(root / "SQF.tmLanguage")
+    validate_grammar(root / "SQF.tmLanguage")
     completions = validate_completions(root / "SQF.sublime-completions", "SQF.sublime-completions")
     events = validate_completions(
         root / "SQF-EventName.sublime-completions", "SQF-EventName.sublime-completions"
@@ -160,7 +237,12 @@ def main(argv: list[str] | None = None) -> int:
         root / "SQF-CommunityFunctions.sublime-completions",
         "SQF-CommunityFunctions.sublime-completions",
     )
-    metadata = validate_metadata(root / "tools" / "hemtt-source.json", grammar)
+    metadata = validate_metadata(
+        root / "tools" / "hemtt-source.json",
+        core_completions=completions,
+        event_completions=events,
+        community_completions=community,
+    )
 
     print(
         "SQF artifacts valid: "

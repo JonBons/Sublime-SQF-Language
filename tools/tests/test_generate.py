@@ -165,6 +165,26 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(functions["arma3"]["bis_fnc_localize"], "BIS_fnc_localize")
         self.assertEqual(functions["ace"]["ace_test_fnc_foo"], "ace_test_fnc_foo")
 
+    def test_metadata_counts_are_consistent(self):
+        context = GENERATOR.build_context(self.archive, self.prefix, [])
+        metadata = GENERATOR.make_metadata(
+            context,
+            "https://codeload.github.com/hemtt/wiki/zip/refs/heads/dist",
+            None,
+            core_completion_count=123,
+        )
+        counts = metadata["counts"]
+        self.assertEqual(metadata["version"], "9.99")
+        self.assertEqual(counts["commands"], 4)
+        self.assertEqual(counts["events"], 1)
+        self.assertEqual(counts["completions"], 123)
+        self.assertEqual(counts["functions"], 2)
+        self.assertEqual(counts["arma3Functions"], 1)
+        self.assertEqual(counts["communityFunctions"], 1)
+        self.assertEqual(sum(metadata["functionsByMod"].values()), counts["functions"])
+        self.assertEqual(metadata["functionsByMod"]["arma3"], counts["arma3Functions"])
+        self.assertEqual(metadata["functionsByMod"]["ace"], 1)
+
     def test_unsupported_command_name_is_rejected(self):
         bad_path = Path(self.tempdir.name) / "bad.zip"
         with zipfile.ZipFile(bad_path, "w") as archive:
@@ -219,8 +239,10 @@ class EndToEndTests(unittest.TestCase):
 
             with (output_dir / "SQF.tmLanguage").open("rb") as handle:
                 grammar = plistlib.load(handle)
+            self.assertEqual(grammar["name"], "SQF")
             self.assertEqual(grammar["scopeName"], "source.sqf")
             self.assertEqual(grammar["uuid"], "A36E13D0-57F2-3590-8ED7-F16B00AC67EC")
+            self.assertEqual(grammar["firstLineMatch"], "//\\s*(?i:SQF)")
             command_pattern = next(
                 pattern["match"]
                 for pattern in grammar["repository"]["main"]["patterns"]
@@ -233,6 +255,7 @@ class EndToEndTests(unittest.TestCase):
             core = json.loads(
                 (output_dir / "SQF.sublime-completions").read_text(encoding="utf-8")
             )
+            self.assertTrue(core["scope"].startswith("source.sqf"))
             self.assertIn("abs", core["completions"])
             self.assertIn("BIS_fnc_localize", core["completions"])
             self.assertNotIn("ace_test_fnc_foo", core["completions"])
