@@ -419,6 +419,20 @@ test("Newer SQF 2.20+ commands and syntax are recognized", async () => {
     );
   }
 
+  // Arity-based sub-scopes add visual granularity without breaking
+  // themes that only match the base support.function scope.
+  assertTokenScope(tokens, "player", "support.function.sqf.nular");
+  assertTokenScope(tokens, "configFile", "support.function.sqf.nular");
+  assertTokenScope(tokens, "getPylonMagazines", "support.function.sqf.unary");
+  assertTokenScope(tokens, "toJSON", "support.function.sqf.unary");
+  assertTokenScope(tokens, "setPylonLoadout", "support.function.sqf.binary");
+  assertTokenScope(tokens, "getOrDefault", "support.function.sqf.binary");
+  assertTokenScope(tokens, "getOpticsMode", "support.function.sqf.binary");
+  assertTokenScope(tokens, "createHashMapFromArray", "support.function.sqf.overloaded");
+  assertTokenScope(tokens, "params", "support.function.sqf.overloaded");
+  assertTokenScope(tokens, "action", "support.function.sqf.overloaded");
+  assertTokenScope(tokens, "allSites", "support.function.sqf");
+
   assertTokenScope(tokens, "configFile", "support.function");
   assertTokenScope(tokens, "str", "support.function");
 

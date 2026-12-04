@@ -32,6 +32,10 @@ REQUIRED_SCOPES = {
     "keyword.control.sqf",
     "constant.language.sqf",
     "support.function.sqf",
+    "support.function.sqf.nular",
+    "support.function.sqf.unary",
+    "support.function.sqf.binary",
+    "support.function.sqf.overloaded",
     "string.quoted.double.sqf",
     "string.quoted.single.sqf",
     "comment.line.double-slash.sqf",
@@ -119,15 +123,35 @@ def validate_grammar(path: Path) -> dict:
     if missing_scopes:
         fail(f"required grammar scopes lost: {sorted(missing_scopes)}")
 
-    command_pattern = None
-    for pattern in main_patterns:
-        if pattern.get("name") == "support.function.sqf":
-            command_pattern = pattern.get("match")
-            break
-    if not command_pattern:
-        fail("support.function.sqf command pattern is missing")
+    command_patterns = [
+        pattern.get("match")
+        for pattern in main_patterns
+        if isinstance(pattern.get("name"), str)
+        and pattern["name"].startswith("support.function")
+        and pattern.get("match")
+    ]
+    if not command_patterns:
+        fail("support.function command patterns are missing")
+    command_pattern = "|".join(command_patterns)
     if "$$" in command_pattern:
         fail("unresolved placeholder in command pattern")
+
+    for scope in (
+        "support.function.sqf.nular",
+        "support.function.sqf.unary",
+        "support.function.sqf.binary",
+        "support.function.sqf.overloaded",
+    ):
+        pattern = next(
+            (
+                item.get("match", "")
+                for item in main_patterns
+                if item.get("name") == scope
+            ),
+            "",
+        )
+        if "(?!x)x" in pattern:
+            fail(f"{scope} has no commands")
 
     for command in ("abs", "setPos", "diag_captureFrame", "player", "allSites"):
         if command.lower() not in command_pattern.lower():

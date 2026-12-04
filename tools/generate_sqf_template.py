@@ -434,16 +434,40 @@ def build_context(archive: zipfile.ZipFile, prefix: str, legacy_commands: list[s
         )
     }
 
-    grammar_commands = [
-        name
-        for name in command_names
-        if IDENT_RE.match(name) and name.lower() not in excluded_from_function_scope
-    ]
+    categories = {
+        "nular": [],
+        "unary": [],
+        "binary": [],
+        "overloaded": [],
+        "legacy": [],
+    }
+
+    for name in command_names:
+        if not IDENT_RE.match(name) or name.lower() in excluded_from_function_scope:
+            continue
+
+        item = commands.get(name.lower())
+        if item is None:
+            category = "legacy"
+        else:
+            arity = item["arity"]
+            if arity == {"Nular"}:
+                category = "nular"
+            elif arity == {"Unary"}:
+                category = "unary"
+            elif arity == {"Binary"}:
+                category = "binary"
+            elif arity:
+                category = "overloaded"
+            else:
+                category = "legacy"
+
+        categories[category].append(name)
 
     return {
         "commands": commands,
         "command_names": command_names,
-        "grammar_commands": grammar_commands,
+        "command_categories": categories,
         "events": events,
         "functions": functions,
         "version": version,
@@ -451,13 +475,22 @@ def build_context(archive: zipfile.ZipFile, prefix: str, legacy_commands: list[s
 
 
 def build_placeholders(context: dict) -> dict[str, str]:
+    def command_alternation(values) -> str:
+        # An empty category must never match anything; \b(?i:)\b is not safe.
+        return regex_alternation(values) if values else r"(?!x)x"
+
+    categories = context["command_categories"]
     return {
         "SOURCE_VERSION": xml_escape(context["version"]),
         "COMMAND_COUNT": str(len(context["commands"])),
         "NULAR_COUNT": str(sum("Nular" in item["arity"] for item in context["commands"].values())),
         "UNARY_COUNT": str(sum("Unary" in item["arity"] for item in context["commands"].values())),
         "BINARY_COUNT": str(sum("Binary" in item["arity"] for item in context["commands"].values())),
-        "COMMANDS": regex_alternation(context["grammar_commands"]),
+        "NULAR_COMMANDS": command_alternation(categories["nular"]),
+        "UNARY_COMMANDS": command_alternation(categories["unary"]),
+        "BINARY_COMMANDS": command_alternation(categories["binary"]),
+        "OVERLOADED_COMMANDS": command_alternation(categories["overloaded"]),
+        "LEGACY_COMMANDS": command_alternation(categories["legacy"]),
         "CONTROL_KEYWORDS": regex_alternation(CONTROL_KEYWORDS),
         "CONSTANT_KEYWORDS": regex_alternation(CONSTANT_KEYWORDS),
         "WORD_OPERATORS": regex_alternation(WORD_OPERATORS),

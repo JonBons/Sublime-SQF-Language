@@ -87,6 +87,10 @@ npm test
 - Existing scope names such as `keyword.control.sqf`, `constant.language.sqf`, `support.function.sqf`, `variable.other.sqf`, `comment.line.double-slash.sqf`, and `constant.numeric.sqf` are retained. Newer sub-scopes (for example `keyword.operator.comparison.sqf`) only add detail.
 - GitHub Linguist can continue to consume the vendored `SQF.tmLanguage` without changes.
 
+### Command readability
+
+Engine commands now carry arity-based sub-scopes (`support.function.sqf.nular`, `support.function.sqf.unary`, `support.function.sqf.binary`, `support.function.sqf.overloaded`) while remaining under the existing `support.function.sqf` family. Existing themes keep working because the old scope is still a prefix of each new one; themes can opt into the finer scopes to color nular/unary/binary/overloaded commands differently. See [`docs/THEMING.md`](docs/THEMING.md) for example Sublime color-scheme rules.
+
 Intentional scope corrections in this generation:
 
 - `:`, `!`, `&&`, `||`, and `>>` are now `keyword.operator.*` instead of being scoped as constants/control keywords.

@@ -89,3 +89,5 @@ private _personDLCs = getPersonUsedDLCs player;
 private _missionDLCs = getMissionDLCs;
 private _dlcAvailable = isDLCAvailable "test";
 private _mods = getLoadedModsInfo;
+private _sites = allSites;
+player action ["SitDown", player];

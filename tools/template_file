@@ -333,9 +333,36 @@
                     <key>name</key>
                     <string>entity.name.function.sqf</string>
                 </dict>
+                <!-- Engine commands are split by documented arity. Existing
+                     themes that match support.function still color all of these;
+                     themes can opt into the finer sub-scopes for readability. -->
                 <dict>
                     <key>match</key>
-                    <string>\b(?i:$$COMMANDS$$)\b</string>
+                    <string>\b(?i:$$NULAR_COMMANDS$$)\b</string>
+                    <key>name</key>
+                    <string>support.function.sqf.nular</string>
+                </dict>
+                <dict>
+                    <key>match</key>
+                    <string>\b(?i:$$UNARY_COMMANDS$$)\b</string>
+                    <key>name</key>
+                    <string>support.function.sqf.unary</string>
+                </dict>
+                <dict>
+                    <key>match</key>
+                    <string>\b(?i:$$BINARY_COMMANDS$$)\b</string>
+                    <key>name</key>
+                    <string>support.function.sqf.binary</string>
+                </dict>
+                <dict>
+                    <key>match</key>
+                    <string>\b(?i:$$OVERLOADED_COMMANDS$$)\b</string>
+                    <key>name</key>
+                    <string>support.function.sqf.overloaded</string>
+                </dict>
+                <dict>
+                    <key>match</key>
+                    <string>\b(?i:$$LEGACY_COMMANDS$$)\b</string>
                     <key>name</key>
                     <string>support.function.sqf</string>
                 </dict>

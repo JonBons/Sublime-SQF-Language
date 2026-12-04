@@ -243,14 +243,24 @@ class EndToEndTests(unittest.TestCase):
             self.assertEqual(grammar["scopeName"], "source.sqf")
             self.assertEqual(grammar["uuid"], "A36E13D0-57F2-3590-8ED7-F16B00AC67EC")
             self.assertEqual(grammar["firstLineMatch"], "//\\s*(?i:SQF)")
-            command_pattern = next(
-                pattern["match"]
+            command_patterns = {
+                pattern["name"]: pattern["match"]
                 for pattern in grammar["repository"]["main"]["patterns"]
-                if pattern.get("name") == "support.function.sqf"
+                if isinstance(pattern.get("name"), str)
+                and pattern["name"].startswith("support.function")
+                and "match" in pattern
+            }
+            command_pattern = "|".join(command_patterns.values()).lower()
+            self.assertIn("abs", command_pattern)
+            self.assertIn("diag_captureframe", command_pattern)
+            self.assertIn("allsites", command_pattern)
+            self.assertIn("abs", command_patterns["support.function.sqf.unary"].lower())
+            self.assertIn(
+                "action", command_patterns["support.function.sqf.overloaded"].lower()
             )
-            self.assertIn("abs", command_pattern.lower())
-            self.assertIn("diag_captureframe", command_pattern.lower())
-            self.assertIn("allsites", command_pattern.lower())
+            self.assertIn(
+                "allsites", command_patterns["support.function.sqf"].lower()
+            )
 
             core = json.loads(
                 (output_dir / "SQF.sublime-completions").read_text(encoding="utf-8")
