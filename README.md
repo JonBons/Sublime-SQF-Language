@@ -44,6 +44,8 @@ A GitHub Action runs every **Saturday at 13:00 UTC** (`0 13 * * 6`) and:
 4. Runs the generator unit tests and the tokenization tests.
 5. Commits only when something changed. The commit message includes the HEMTT wiki version and the short upstream commit hash.
 
+To force a full rebuild and commit even when the upstream HEMTT revision is unchanged, run **Actions → Update SQF grammars → Run workflow** and enable **force_commit**. The workflow still runs the generator, validators, and tokenization tests; if the artifacts are unchanged it creates an empty commit tagged with the workflow run ID.
+
 Large upstream drops in command/event/function counts are refused by default so a bad upstream change cannot silently truncate the grammar. A maintainer can review the diff and rerun manually with `--allow-shrink`.
 
 ## Regenerating locally

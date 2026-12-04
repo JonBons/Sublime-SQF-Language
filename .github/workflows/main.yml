@@ -7,6 +7,10 @@ on:
         description: "Allow large command/event/function count drops (review the upstream diff first)"
         type: boolean
         default: false
+      force_commit:
+        description: "Run the full build and create a commit even if generated artifacts are unchanged"
+        type: boolean
+        default: false
   schedule:
     - cron: "0 13 * * 6" # every Saturday at 13:00 UTC
 
@@ -118,7 +122,9 @@ jobs:
           fi
 
       - name: Commit & push
-        if: steps.diff.outputs.changed == 'true'
+        if: steps.diff.outputs.changed == 'true' || github.event.inputs.force_commit == 'true'
+        env:
+          CHANGED: ${{ steps.diff.outputs.changed }}
         run: |
           set -euo pipefail
           git diff --cached --check
@@ -130,5 +136,9 @@ jobs:
             MSG="$MSG (hemtt/wiki@${{ steps.upstream.outputs.short }})"
           fi
 
-          git commit -m "$MSG"
+          if [ "$CHANGED" = "true" ]; then
+            git commit -m "$MSG"
+          else
+            git commit --allow-empty -m "$MSG (forced build, run ${{ github.run_id }})"
+          fi
           git push
