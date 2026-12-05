@@ -296,8 +296,7 @@ class EndToEndTests(unittest.TestCase):
                 if isinstance(entry, dict)
                 and entry["trigger"].startswith("BIS_fnc_localize\t")
             )
-            self.assertIn("Arma 3", bis_entry["trigger"])
-            self.assertIn("1 arg", bis_entry["trigger"])
+            self.assertEqual(bis_entry["trigger"], "BIS_fnc_localize\t1 arg · Arma 3")
 
             abs_entry = next(
                 entry
@@ -345,8 +344,7 @@ class EndToEndTests(unittest.TestCase):
                 if isinstance(entry, dict)
                 and entry["trigger"].startswith("ace_test_fnc_foo\t")
             )
-            self.assertIn("ACE", ace_entry["trigger"])
-            self.assertIn("2 args", ace_entry["trigger"])
+            self.assertEqual(ace_entry["trigger"], "ace_test_fnc_foo\t2 args · ACE")
 
             # Generate a second time and ensure the outputs are byte-stable.
             output_dir_2 = temp / "out2"

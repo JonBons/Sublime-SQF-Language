@@ -414,7 +414,7 @@ def build_function_completion_entries(context: dict, mods=None) -> list[dict]:
             continue
         label = MOD_LABELS.get(mod, mod.upper())
         for item in items.values():
-            annotation = f"{label} · {function_arg_label(item['arg_counts'])}"
+            annotation = f"{function_arg_label(item['arg_counts'])} · {label}"
             entries.append(
                 {
                     "trigger": f"{item['name']}\t{annotation}",
@@ -815,7 +815,7 @@ def generate(args: argparse.Namespace) -> dict:
     write_text(tm_language_path, rendered)
 
     legacy_function_entries = [
-        {"trigger": f"{name}\tArma 3 · ? args", "contents": name}
+        {"trigger": f"{name}\t? args · Arma 3", "contents": name}
         for name in legacy_functions
     ]
     command_completions = (

@@ -596,7 +596,7 @@ test("Generated completion artifacts are deterministic and complete", async () =
   assert.ok(aceFunction, "Expected a rich community function completion");
   assert.strictEqual(
     aceFunction.trigger,
-    "ace_advanced_ballistics_fnc_calculateAmmoTemperatureVelocityShift\tACE · 2 args"
+    "ace_advanced_ballistics_fnc_calculateAmmoTemperatureVelocityShift\t2 args · ACE"
   );
 
   const bisFunction = core.completions.find(
@@ -604,7 +604,7 @@ test("Generated completion artifacts are deterministic and complete", async () =
       typeof entry === "object" && entry.trigger.startsWith("BIS_fnc_localize\t")
   );
   assert.ok(bisFunction, "Expected a rich BIS_fnc_localize completion");
-  assert.strictEqual(bisFunction.trigger, "BIS_fnc_localize\tArma 3 · 1 arg");
+  assert.strictEqual(bisFunction.trigger, "BIS_fnc_localize\t1 arg · Arma 3");
 
   const sorted = [...triggers].sort((a, b) => {
     const al = a.toLowerCase();
