@@ -3130,6 +3130,10 @@
       "contents": "ace_dragging_fnc_handleAnimChanged"
     },
     {
+      "trigger": "ace_dragging_fnc_handleInventoryOpened\t2 args · ACE",
+      "contents": "ace_dragging_fnc_handleInventoryOpened"
+    },
+    {
       "trigger": "ace_dragging_fnc_handleKilled\t1 arg · ACE",
       "contents": "ace_dragging_fnc_handleKilled"
     },
@@ -15486,6 +15490,34 @@
       "contents": "zen_building_markers_fnc_set"
     },
     {
+      "trigger": "zen_camera_fnc_getCloseView\t1 arg · Zen",
+      "contents": "zen_camera_fnc_getCloseView"
+    },
+    {
+      "trigger": "zen_camera_fnc_getFarView\t1 arg · Zen",
+      "contents": "zen_camera_fnc_getFarView"
+    },
+    {
+      "trigger": "zen_camera_fnc_handleKeyDown\t2 args · Zen",
+      "contents": "zen_camera_fnc_handleKeyDown"
+    },
+    {
+      "trigger": "zen_camera_fnc_handleKeyUp\t2 args · Zen",
+      "contents": "zen_camera_fnc_handleKeyUp"
+    },
+    {
+      "trigger": "zen_camera_fnc_handleLoad\t1 arg · Zen",
+      "contents": "zen_camera_fnc_handleLoad"
+    },
+    {
+      "trigger": "zen_camera_fnc_handleSettingChanged\t1 arg · Zen",
+      "contents": "zen_camera_fnc_handleSettingChanged"
+    },
+    {
+      "trigger": "zen_camera_fnc_moveCameraToObject\t2 args · Zen",
+      "contents": "zen_camera_fnc_moveCameraToObject"
+    },
+    {
       "trigger": "zen_camera_fnc_updateSettings\t0 args · Zen",
       "contents": "zen_camera_fnc_updateSettings"
     },
@@ -16392,10 +16424,6 @@
     {
       "trigger": "zen_editor_fnc_handleUnload\t1 arg · Zen",
       "contents": "zen_editor_fnc_handleUnload"
-    },
-    {
-      "trigger": "zen_editor_fnc_moveCamToSelection\t0 args · Zen",
-      "contents": "zen_editor_fnc_moveCamToSelection"
     },
     {
       "trigger": "zen_editor_fnc_pingCurators\t3 args · Zen",
