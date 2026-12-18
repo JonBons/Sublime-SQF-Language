@@ -5178,7 +5178,7 @@
       "contents": "ace_markinglaser_fnc_onAircraftInit"
     },
     {
-      "trigger": "ace_markinglaser_fnc_onLaserOn\t1 arg · ACE",
+      "trigger": "ace_markinglaser_fnc_onLaserOn\t0 args · ACE",
       "contents": "ace_markinglaser_fnc_onLaserOn"
     },
     {
@@ -7258,7 +7258,7 @@
       "contents": "ace_refuel_fnc_readFuelCounter"
     },
     {
-      "trigger": "ace_refuel_fnc_refuel\t3 args · ACE",
+      "trigger": "ace_refuel_fnc_refuel\t2 args · ACE",
       "contents": "ace_refuel_fnc_refuel"
     },
     {
@@ -7282,7 +7282,7 @@
       "contents": "ace_refuel_fnc_turnOff"
     },
     {
-      "trigger": "ace_refuel_fnc_turnOn\t2 args · ACE",
+      "trigger": "ace_refuel_fnc_turnOn\t3 args · ACE",
       "contents": "ace_refuel_fnc_turnOn"
     },
     {

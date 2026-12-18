@@ -326,7 +326,7 @@
       "contents": "addPrimaryWeaponItem"
     },
     {
-      "trigger": "addPublicVariableEventHandler\tBinary · Broken Commands / Event Handlers",
+      "trigger": "addPublicVariableEventHandler\tBroken Binary · Event Handlers / Multiplayer",
       "contents": "addPublicVariableEventHandler"
     },
     {
@@ -606,7 +606,7 @@
       "contents": "allSimpleObjects"
     },
     {
-      "trigger": "allSites\tLegacy",
+      "trigger": "allSites\tBroken Nular · Sides",
       "contents": "allSites"
     },
     {
@@ -2579,7 +2579,7 @@
       "contents": "BIS_fnc_3DENModuleDescription"
     },
     {
-      "trigger": "BIS_fnc_3DENNotification\t4 args · Arma 3",
+      "trigger": "BIS_fnc_3DENNotification\t5 args · Arma 3",
       "contents": "BIS_fnc_3DENNotification"
     },
     {
@@ -2795,7 +2795,7 @@
       "contents": "BIS_fnc_animalSiteSpawn"
     },
     {
-      "trigger": "BIS_fnc_animatedBriefing\t6 args · Arma 3",
+      "trigger": "BIS_fnc_animatedBriefing\t7 args · Arma 3",
       "contents": "BIS_fnc_animatedBriefing"
     },
     {
@@ -4787,7 +4787,7 @@
       "contents": "BIS_fnc_getMarkerState"
     },
     {
-      "trigger": "BIS_fnc_getName\t1 arg · Arma 3",
+      "trigger": "BIS_fnc_getName\t3 args · Arma 3",
       "contents": "BIS_fnc_getName"
     },
     {
@@ -4799,7 +4799,7 @@
       "contents": "BIS_fnc_getObjectBBD"
     },
     {
-      "trigger": "BIS_fnc_getParamValue\t1 arg · Arma 3",
+      "trigger": "BIS_fnc_getParamValue\t1/2 args · Arma 3",
       "contents": "BIS_fnc_getParamValue"
     },
     {
@@ -7151,7 +7151,7 @@
       "contents": "BIS_fnc_resizeMarker"
     },
     {
-      "trigger": "BIS_fnc_respawnBackpack\t1 arg · Arma 3",
+      "trigger": "BIS_fnc_respawnBackpack\t2 args · Arma 3",
       "contents": "BIS_fnc_respawnBackpack"
     },
     {
@@ -7559,7 +7559,7 @@
       "contents": "BIS_fnc_sceneCheckWeapons"
     },
     {
-      "trigger": "BIS_fnc_sceneCreateSceneTrigger\t5 args · Arma 3",
+      "trigger": "BIS_fnc_sceneCreateSceneTrigger\t6 args · Arma 3",
       "contents": "BIS_fnc_sceneCreateSceneTrigger"
     },
     {
@@ -7607,7 +7607,7 @@
       "contents": "BIS_fnc_sceneSetPosFormation"
     },
     {
-      "trigger": "BIS_fnc_scriptedMove\t6 args · Arma 3",
+      "trigger": "BIS_fnc_scriptedMove\t7 args · Arma 3",
       "contents": "BIS_fnc_scriptedMove"
     },
     {
@@ -8163,7 +8163,7 @@
       "contents": "BIS_fnc_taskSetAlwaysVisible"
     },
     {
-      "trigger": "BIS_fnc_taskSetCurrent\t1 arg · Arma 3",
+      "trigger": "BIS_fnc_taskSetCurrent\t1/2 args · Arma 3",
       "contents": "BIS_fnc_taskSetCurrent"
     },
     {
@@ -8307,7 +8307,7 @@
       "contents": "BIS_fnc_timeline_getTimeLeft"
     },
     {
-      "trigger": "BIS_fnc_timeline_init\t5 args · Arma 3",
+      "trigger": "BIS_fnc_timeline_init\t8 args · Arma 3",
       "contents": "BIS_fnc_timeline_init"
     },
     {
@@ -9345,15 +9345,15 @@
       "contents": "camPreloaded"
     },
     {
-      "trigger": "camPrepareBank\tBinary · Broken Commands / Camera Control",
+      "trigger": "camPrepareBank\tBroken Binary · Camera Control",
       "contents": "camPrepareBank"
     },
     {
-      "trigger": "camPrepareDir\tBinary · Broken Commands / Camera Control",
+      "trigger": "camPrepareDir\tBroken Binary · Camera Control",
       "contents": "camPrepareDir"
     },
     {
-      "trigger": "camPrepareDive\tBinary · Broken Commands / Camera Control",
+      "trigger": "camPrepareDive\tBroken Binary · Camera Control",
       "contents": "camPrepareDive"
     },
     {
@@ -9365,7 +9365,7 @@
       "contents": "camPrepareFov"
     },
     {
-      "trigger": "camPrepareFovRange\tBinary · Broken Commands / Camera Control",
+      "trigger": "camPrepareFovRange\tBroken Binary · Camera Control",
       "contents": "camPrepareFovRange"
     },
     {
@@ -9381,7 +9381,7 @@
       "contents": "camPrepareTarget"
     },
     {
-      "trigger": "camSetBank\tBinary · Broken Commands / Camera Control",
+      "trigger": "camSetBank\tBroken Binary · Camera Control",
       "contents": "camSetBank"
     },
     {
@@ -9389,7 +9389,7 @@
       "contents": "camSetDir"
     },
     {
-      "trigger": "camSetDive\tBinary · Broken Commands / Camera Control",
+      "trigger": "camSetDive\tBroken Binary · Camera Control",
       "contents": "camSetDive"
     },
     {
@@ -9401,7 +9401,7 @@
       "contents": "camSetFov"
     },
     {
-      "trigger": "camSetFovRange\tBinary · Broken Commands / Camera Control",
+      "trigger": "camSetFovRange\tBroken Binary · Camera Control",
       "contents": "camSetFovRange"
     },
     {
@@ -9944,7 +9944,7 @@
       "contents": "createSimpleTask"
     },
     {
-      "trigger": "createSite\tLegacy",
+      "trigger": "createSite\tBroken Binary · Sides",
       "contents": "createSite"
     },
     {
@@ -10772,11 +10772,11 @@
       "contents": "debriefingText"
     },
     {
-      "trigger": "debugFSM\tLegacy",
+      "trigger": "debugFSM\tBroken Binary",
       "contents": "debugFSM"
     },
     {
-      "trigger": "debugLog\tLegacy",
+      "trigger": "debugLog\tBroken Unary",
       "contents": "debugLog"
     },
     {
@@ -10841,7 +10841,7 @@
       "contents": "deleteResources"
     },
     {
-      "trigger": "deleteSite\tLegacy",
+      "trigger": "deleteSite\tBroken Unary",
       "contents": "deleteSite"
     },
     {
@@ -11282,7 +11282,7 @@
       "contents": "disableConversation"
     },
     {
-      "trigger": "disableDebriefingStats\tNular · Briefing / Broken Commands",
+      "trigger": "disableDebriefingStats\tBroken Nular · Briefing",
       "contents": "disableDebriefingStats"
     },
     {
@@ -11497,7 +11497,7 @@
     },
     "east",
     {
-      "trigger": "echo\tLegacy",
+      "trigger": "echo\tBroken Unary · Diagnostic",
       "contents": "echo"
     },
     {
@@ -11715,6 +11715,10 @@
       "contents": "endMission"
     },
     {
+      "trigger": "enemy\tBroken Nular · Sides",
+      "contents": "enemy"
+    },
+    {
       "trigger": "engineOn\tBinary · Object Manipulation",
       "contents": "engineOn"
     },
@@ -11856,7 +11860,7 @@
       "contents": "findAny"
     },
     {
-      "trigger": "findCover\tLegacy",
+      "trigger": "findCover\tBroken Binary",
       "contents": "findCover"
     },
     {
@@ -12675,7 +12679,7 @@
       "contents": "getOxygenRemaining"
     },
     {
-      "trigger": "getPersonUsedDLCs\tUnary · Broken Commands / DLC",
+      "trigger": "getPersonUsedDLCs\tBroken Unary · DLC",
       "contents": "getPersonUsedDLCs"
     },
     {
@@ -13096,7 +13100,7 @@
       "contents": "gusts"
     },
     {
-      "trigger": "halt\tNular · Broken Commands / Program Flow",
+      "trigger": "halt\tBroken Nular · Program Flow",
       "contents": "halt"
     },
     {
@@ -13535,7 +13539,7 @@
       "contents": "isHidden"
     },
     {
-      "trigger": "isHideBehindScripted\tUnary · Broken Commands / Object Manipulation",
+      "trigger": "isHideBehindScripted\tBroken Unary · Object Manipulation",
       "contents": "isHideBehindScripted"
     },
     {
@@ -14669,7 +14673,7 @@
       "contents": "menuShortcut"
     },
     {
-      "trigger": "menuShortcutText\tUnary/Binary · Broken Commands / GUI Control - Menu",
+      "trigger": "menuShortcutText\tBroken Unary/Binary · GUI Control - Menu",
       "contents": "menuShortcutText"
     },
     {
@@ -15660,6 +15664,10 @@
       "contents": "removeBinocularItem"
     },
     {
+      "trigger": "removeClothing\tBroken Binary · Unit Inventory",
+      "contents": "removeClothing"
+    },
+    {
       "trigger": "removeCuratorAddons\tBinary · Curator",
       "contents": "removeCuratorAddons"
     },
@@ -16583,7 +16591,7 @@
       "contents": "setFace"
     },
     {
-      "trigger": "setFaceAnimation\tBinary · Animations / Broken Commands",
+      "trigger": "setFaceAnimation\tBroken Binary · Animations",
       "contents": "setFaceAnimation"
     },
     {
@@ -16687,7 +16695,7 @@
       "contents": "setGusts"
     },
     {
-      "trigger": "setHideBehind\tLegacy",
+      "trigger": "setHideBehind\tBroken Binary",
       "contents": "setHideBehind"
     },
     {
@@ -17051,7 +17059,7 @@
       "contents": "setPlateNumber"
     },
     {
-      "trigger": "setPlayable\tUnary · Broken Commands / Multiplayer",
+      "trigger": "setPlayable\tBroken Unary · Multiplayer",
       "contents": "setPlayable"
     },
     {
@@ -17071,7 +17079,7 @@
       "contents": "setPosASL"
     },
     {
-      "trigger": "setPosASL2\tLegacy",
+      "trigger": "setPosASL2\tBroken Binary · Positions",
       "contents": "setPosASL2"
     },
     {
@@ -17219,7 +17227,7 @@
       "contents": "setSuppression"
     },
     {
-      "trigger": "setSystemOfUnits\tUnary · Broken Commands / System",
+      "trigger": "setSystemOfUnits\tBroken Unary · System",
       "contents": "setSystemOfUnits"
     },
     {
@@ -17427,7 +17435,7 @@
       "contents": "setVehicleCargo"
     },
     {
-      "trigger": "setVehicleId\tLegacy",
+      "trigger": "setVehicleId\tBroken Binary · Object Manipulation",
       "contents": "setVehicleId"
     },
     {
@@ -17731,7 +17739,7 @@
       "contents": "showUAVFeed"
     },
     {
-      "trigger": "showWarrant\tUnary · Broken Commands / Interaction",
+      "trigger": "showWarrant\tBroken Unary · Interaction",
       "contents": "showWarrant"
     },
     {
@@ -17785,7 +17793,7 @@
       "contents": "simulInClouds"
     },
     {
-      "trigger": "simulSetHumidity\tUnary · Broken Commands / Environment",
+      "trigger": "simulSetHumidity\tBroken Unary · Environment",
       "contents": "simulSetHumidity"
     },
     {
@@ -18150,11 +18158,11 @@
       "contents": "text"
     },
     {
-      "trigger": "textLog\tLegacy",
+      "trigger": "textLog\tBroken Unary",
       "contents": "textLog"
     },
     {
-      "trigger": "textLogFormat\tLegacy",
+      "trigger": "textLogFormat\tBroken Unary",
       "contents": "textLogFormat"
     },
     {
@@ -18578,7 +18586,7 @@
       "contents": "unlinkItem"
     },
     {
-      "trigger": "unlockAchievement\tUnary · Broken Commands / System",
+      "trigger": "unlockAchievement\tBroken Unary · System",
       "contents": "unlockAchievement"
     },
     {

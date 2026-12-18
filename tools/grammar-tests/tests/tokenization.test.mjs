@@ -566,10 +566,16 @@ test("Generated completion artifacts are deterministic and complete", async () =
   assert.match(overloaded.trigger, /Unary\/Binary/);
 
   const legacy = core.completions.find(
-    (entry) => typeof entry === "object" && entry.trigger.startsWith("allSites\t")
+    (entry) => typeof entry === "object" && entry.trigger.startsWith("createTarget\t")
   );
   assert.ok(legacy, "Expected a rich legacy completion");
   assert.match(legacy.trigger, /Legacy/);
+
+  const broken = core.completions.find(
+    (entry) => typeof entry === "object" && entry.trigger.startsWith("allSites\t")
+  );
+  assert.ok(broken, "Expected a rich broken-command completion");
+  assert.match(broken.trigger, /Broken Nular/);
 
   assert.ok(events.completions.includes("AnimChanged"), "Expected AnimChanged event");
 

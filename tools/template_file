@@ -362,6 +362,12 @@
                 </dict>
                 <dict>
                     <key>match</key>
+                    <string>\b(?i:$$BROKEN_COMMANDS$$)\b</string>
+                    <key>name</key>
+                    <string>support.function.sqf.broken invalid.deprecated.sqf</string>
+                </dict>
+                <dict>
+                    <key>match</key>
                     <string>\b(?i:$$LEGACY_COMMANDS$$)\b</string>
                     <key>name</key>
                     <string>support.function.sqf</string>

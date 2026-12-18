@@ -72,6 +72,9 @@ COMPLETION_SCOPE = (
     "source.sqf - string.quoted.sqf"
 )
 
+# Wiki group for commands that are documented but do not work in retail Arma 3.
+BROKEN_GROUP = "Broken Commands"
+
 # Control-flow constructs.  These are kept as keyword.control rather than
 # support.function for backwards compatibility with existing themes/tests.
 CONTROL_KEYWORDS = {
@@ -383,7 +386,9 @@ def build_command_completion_entries(context: dict) -> list[dict]:
                 annotation = "Legacy"
             else:
                 annotation = command_arity_label(item["arity"])
-                groups = sorted(item["groups"])
+                groups = sorted(item["groups"] - {BROKEN_GROUP})
+                if BROKEN_GROUP in item["groups"]:
+                    annotation = f"Broken {annotation}"
                 if groups:
                     annotation = f"{annotation} · {' / '.join(groups[:2])}"
 
@@ -626,6 +631,7 @@ def build_context(archive: zipfile.ZipFile, prefix: str, legacy_commands: list[s
         "unary": [],
         "binary": [],
         "overloaded": [],
+        "broken": [],
         "legacy": [],
     }
 
@@ -638,7 +644,9 @@ def build_context(archive: zipfile.ZipFile, prefix: str, legacy_commands: list[s
             category = "legacy"
         else:
             arity = item["arity"]
-            if arity == {"Nular"}:
+            if BROKEN_GROUP in item["groups"]:
+                category = "broken"
+            elif arity == {"Nular"}:
                 category = "nular"
             elif arity == {"Unary"}:
                 category = "unary"
@@ -677,6 +685,7 @@ def build_placeholders(context: dict) -> dict[str, str]:
         "UNARY_COMMANDS": command_alternation(categories["unary"]),
         "BINARY_COMMANDS": command_alternation(categories["binary"]),
         "OVERLOADED_COMMANDS": command_alternation(categories["overloaded"]),
+        "BROKEN_COMMANDS": command_alternation(categories["broken"]),
         "LEGACY_COMMANDS": command_alternation(categories["legacy"]),
         "CONTROL_KEYWORDS": regex_alternation(CONTROL_KEYWORDS),
         "CONSTANT_KEYWORDS": regex_alternation(CONSTANT_KEYWORDS),

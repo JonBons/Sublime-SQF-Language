@@ -267,13 +267,13 @@ class EndToEndTests(unittest.TestCase):
             command_pattern = "|".join(command_patterns.values()).lower()
             self.assertIn("abs", command_pattern)
             self.assertIn("diag_captureframe", command_pattern)
-            self.assertIn("allsites", command_pattern)
+            self.assertIn("createtarget", command_pattern)
             self.assertIn("abs", command_patterns["support.function.sqf.unary"].lower())
             self.assertIn(
                 "action", command_patterns["support.function.sqf.overloaded"].lower()
             )
             self.assertIn(
-                "allsites", command_patterns["support.function.sqf"].lower()
+                "createtarget", command_patterns["support.function.sqf"].lower()
             )
 
             core = json.loads(
