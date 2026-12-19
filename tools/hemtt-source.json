@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/hemtt/wiki/tree/dist",
-  "sourceArchive": "local archive",
+  "sourceArchive": "https://codeload.github.com/hemtt/wiki/zip/refs/heads/dist",
   "version": "2.22",
   "counts": {
     "commands": 2697,
