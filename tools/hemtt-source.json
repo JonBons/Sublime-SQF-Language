@@ -9,21 +9,21 @@
     "binary": 1196,
     "unaryOrBinary": 190,
     "events": 304,
-    "functions": 6401,
-    "arma3Functions": 2061,
-    "communityFunctions": 4340,
-    "completions": 4979,
+    "functions": 6408,
+    "arma3Functions": 2062,
+    "communityFunctions": 4346,
+    "completions": 4980,
     "legacyCommands": 7,
     "legacyEvents": 1,
     "legacyFunctions": 14
   },
   "functionsByMod": {
-    "ace": 2298,
-    "acre": 876,
-    "arma3": 2061,
+    "ace": 2299,
+    "acre": 877,
+    "arma3": 2062,
     "cba": 409,
     "tfar": 229,
-    "zen": 528
+    "zen": 532
   },
   "communityCompletions": true
 }

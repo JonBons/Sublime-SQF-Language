@@ -4755,6 +4755,10 @@
       "contents": "BIS_fnc_getCloudletParams"
     },
     {
+      "trigger": "BIS_fnc_getDLC\t1 arg · Arma 3",
+      "contents": "BIS_fnc_getDLC"
+    },
+    {
       "trigger": "BIS_fnc_getFactions\t1 arg · Arma 3",
       "contents": "BIS_fnc_getFactions"
     },

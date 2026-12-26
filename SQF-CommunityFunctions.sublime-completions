@@ -2254,6 +2254,10 @@
       "contents": "ace_common_fnc_progressBar"
     },
     {
+      "trigger": "ace_common_fnc_putWeaponAway\t1 arg · ACE",
+      "contents": "ace_common_fnc_putWeaponAway"
+    },
+    {
       "trigger": "ace_common_fnc_readSettingFromModule\t3 args · ACE",
       "contents": "ace_common_fnc_readSettingFromModule"
     },
@@ -10574,6 +10578,10 @@
       "contents": "acre_sys_gui_fnc_openRadio"
     },
     {
+      "trigger": "acre_sys_gui_fnc_setInitialVolumeLevel\t0 args · ACRE",
+      "contents": "acre_sys_gui_fnc_setInitialVolumeLevel"
+    },
+    {
       "trigger": "acre_sys_gui_fnc_setVoiceCurveLevel\t1 arg · ACRE",
       "contents": "acre_sys_gui_fnc_setVoiceCurveLevel"
     },
@@ -16542,8 +16550,20 @@
       "contents": "zen_inventory_fnc_getItemMass"
     },
     {
+      "trigger": "zen_inventory_fnc_getSelected\t1 arg · Zen",
+      "contents": "zen_inventory_fnc_getSelected"
+    },
+    {
       "trigger": "zen_inventory_fnc_getWeaponItems\t1 arg · Zen",
       "contents": "zen_inventory_fnc_getWeaponItems"
+    },
+    {
+      "trigger": "zen_inventory_fnc_getWeaponMass\t1 arg · Zen",
+      "contents": "zen_inventory_fnc_getWeaponMass"
+    },
+    {
+      "trigger": "zen_inventory_fnc_groupWeapons\t2 args · Zen",
+      "contents": "zen_inventory_fnc_groupWeapons"
     },
     {
       "trigger": "zen_inventory_fnc_keyDown\t2 args · Zen",
@@ -16552,6 +16572,10 @@
     {
       "trigger": "zen_inventory_fnc_modify\t2 args · Zen",
       "contents": "zen_inventory_fnc_modify"
+    },
+    {
+      "trigger": "zen_inventory_fnc_normalizeWeapon\t1 arg · Zen",
+      "contents": "zen_inventory_fnc_normalizeWeapon"
     },
     {
       "trigger": "zen_inventory_fnc_preload\t0 args · Zen",
