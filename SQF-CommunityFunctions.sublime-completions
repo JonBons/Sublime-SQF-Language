@@ -9294,6 +9294,10 @@
       "contents": "acre_api_fnc_basicMissionSetup"
     },
     {
+      "trigger": "acre_api_fnc_calculateSignal\t7 args · ACRE",
+      "contents": "acre_api_fnc_calculateSignal"
+    },
+    {
       "trigger": "acre_api_fnc_copyPreset\t3 args · ACRE",
       "contents": "acre_api_fnc_copyPreset"
     },
@@ -10582,7 +10586,7 @@
       "contents": "acre_sys_gui_fnc_setInitialVolumeLevel"
     },
     {
-      "trigger": "acre_sys_gui_fnc_setVoiceCurveLevel\t1 arg · ACRE",
+      "trigger": "acre_sys_gui_fnc_setVoiceCurveLevel\t2 args · ACRE",
       "contents": "acre_sys_gui_fnc_setVoiceCurveLevel"
     },
     {

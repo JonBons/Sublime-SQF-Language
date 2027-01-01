@@ -498,6 +498,10 @@
       "contents": "[\"JoystickButton\", {\n    $0\n}];"
     },
     {
+      "trigger": "JSDialog (EH)\tuser interface · 3 params",
+      "contents": "[\"JSDialog\", {\n    params [\"_control\", \"_isConfirmDialog\", \"_message\"];\n    $0\n}];"
+    },
+    {
       "trigger": "KeyDown (EH)\tuser interface · 5 params",
       "contents": "[\"KeyDown\", {\n    params [\"_displayOrControl\", \"_key\", \"_shift\", \"_ctrl\", \"_alt\"];\n    $0\n}];"
     },
@@ -944,6 +948,10 @@
     {
       "trigger": "OpticsSwitch (EH)\tstandard · 2 params",
       "contents": "[\"OpticsSwitch\", {\n    params [\"_unit\", \"_isADS\"];\n    $0\n}];"
+    },
+    {
+      "trigger": "PageLoaded (EH)\tuser interface · 1 params",
+      "contents": "[\"PageLoaded\", {\n    params [\"_control\"];\n    $0\n}];"
     },
     {
       "trigger": "ParachuteLanded (EH)\tmission · 4 params",
